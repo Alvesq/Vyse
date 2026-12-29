@@ -1,0 +1,98 @@
+name: Checks
+
+# Two jobs: `rustfmt` (formatting only, on purpose) and `test` (the engine's tests, on Linux). The
+# app itself (native/, a workspace of its own) is formatted, tested, built and packed for all three
+# systems by native.yml and native-macos.yml. The karaoke crate's Apple Silicon and Linux GPU paths
+# have their own workflows, karaoke-macos.yml and karaoke-gpu-linux.yml.
+#
+# WHY THE rustfmt JOB EXISTS: PR #13 ran `cargo fmt` against a repo that had no `rustfmt.toml`, so
+# rustfmt's defaults reformatted 21 files the change never touched and buried ~900 lines of real
+# work inside a 2400-line diff. The convention was written down only in a gitignored CLAUDE.md, so
+# the contributor had no way to know. `rustfmt.toml` is committed now and the tree was normalised
+# to it, which means the drift is detectable mechanically instead of during review.
+#
+# WHY THE rustfmt JOB DOES NOT BUILD OR TEST: the engine links libmpv, so testing it needs the
+# system libraries and a cold Rust compile. rustfmt parses the source and never builds it, so it
+# finishes in seconds on a bare runner. Note for anyone trimming the `test` job: `crates/player`
+# depends on libmpv2, so it is NOT free of the system setup. `-p innertube -p listen-protocol` is
+# the subset that builds on a bare runner.
+
+on:
+  push:
+    branches: [master, dev]
+  pull_request:
+
+# A second push to the same PR makes the earlier run irrelevant.
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  rustfmt:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # `components: rustfmt` rather than the default toolchain: nothing here compiles, so the rest
+      # would only be download time.
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt
+
+      # --all covers every workspace member, --check reports and exits non-zero instead of editing.
+      - name: cargo fmt --all --check
+        run: cargo fmt --all --check
+
+      - name: How to fix
+        if: failure()
+        run: |
+          echo "::notice::Run 'cargo fmt --all' locally and commit the result."
+          echo "rustfmt.toml at the repo root matches the existing style, so this should only"
+          echo "touch code you actually changed. If it wants to reformat files you never opened,"
+          echo "please open an issue instead of committing the churn."
+
+  # `cargo test --all` and not a pure-Rust subset: see the header.
+  test:
+    # Pinned rather than ubuntu-latest, matching native.yml, so a runner image bump cannot
+    # change the system libraries under this gate without a visible diff.
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      # dtolnay installs the minimal profile, which has no clippy. Ask for it explicitly.
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+
+      # Caches ~/.cargo and target/ keyed on Cargo.lock, which is most of this job's cold time.
+      - uses: Swatinem/rust-cache@v2
+
+      # The engine's and vyse-login's half of native.yml's list: no GPUI here.
+      #
+      # Ubuntu's mirrors answer 503 for minutes at a time now and then, past apt's own retries (two
+      # runs in a row failed that way on 2026-11-29). So the whole install is retried after a pause.
+      # What already downloaded stays in apt's cache, so another pass only fetches what was refused.
+      - name: Build deps
+        run: |
+          for attempt in 1 2 3; do
+            sudo apt-get update && sudo apt-get install -y --no-install-recommends \
+              libwebkit2gtk-4.1-dev libgtk-3-dev libssl-dev libdbus-1-dev libmpv-dev && exit 0
+            [ "$attempt" = 3 ] && exit 1
+            echo "::warning::apt failed on attempt $attempt, retrying in 60 s"
+            sleep 60
+          done
+
+      # Offline only. The live YouTube smoke test and the lyrics API tests are #[ignore]d and stay
+      # out of CI: they would fail on YouTube's schedule, not on the change under review.
+      - name: cargo test --all
+        run: cargo test --all
+
+      # Reporting only for now: the tree has 13 pre-existing warnings, and turning them into errors
+      # in the same change that introduces the gate would block every pull request on unrelated
+      # cleanup. Flip to `-- -D warnings` once the backlog is cleared.
+      - name: cargo clippy
+        run: cargo clippy --all-targets
+        continue-on-error: true

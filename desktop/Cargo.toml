@@ -1,0 +1,59 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/innertube",
+    "crates/player",
+    "crates/listen-protocol",
+    "crates/sync-server",
+    "crates/karaoke",
+    "crates/core",
+    "crates/community",
+    "crates/login",
+]
+
+[workspace.package]
+# The native app's version (native/Cargo.toml): the engine sends it to lyrics and scrobbling
+# services and writes it into backups. Bump both; native-release.yml refuses a mismatch.
+version = "2.0.3"
+edition = "2021"
+license = "GPL-3.0-or-later"
+
+[workspace.dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "sync", "time"] }
+tracing = "0.1"
+anyhow = "1"
+thiserror = "2"
+futures-util = { version = "0.3", default-features = false, features = ["sink", "std"] }
+rand = "0.8"
+listen-protocol = { path = "crates/listen-protocol" }
+
+# Release profile: thin LTO + one codegen unit for cross-crate optimization, symbols stripped
+# for size (this binary ships via AppImage self-update — size = every user's download).
+# panic stays "unwind": an abort in the mpv event thread or a tokio task would kill playback
+# for the whole app instead of degrading.
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = "symbols"
+
+# karaoke DSP is far too slow unoptimized in dev builds
+[profile.dev.package.karaoke]
+opt-level = 3
+
+[profile.dev.package.realfft]
+opt-level = 3
+
+[profile.dev.package.flacenc]
+opt-level = 3
+
+[profile.dev.package.rubato]
+opt-level = 3
+
+[profile.dev.package.ort]
+opt-level = 3
+
+# The media controls with our edits (native/Cargo.toml says which): the engine calls what they add.
+[patch.crates-io]
+souvlaki = { path = "native/vendor/souvlaki" }

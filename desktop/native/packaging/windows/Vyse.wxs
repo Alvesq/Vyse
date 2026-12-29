@@ -1,0 +1,22 @@
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
+<Product Id="*" Manufacturer="Vyse" Name="Vyse" Language="1046" Codepage="65001" Version="2.0.5" UpgradeCode="5507E5C9-B73F-4F7E-B16C-C7732C3DEA64">
+<Package InstallerVersion="500" Compressed="yes" InstallScope="perMachine" Platform="x64" Languages="1046"/>
+<MajorUpgrade AllowSameVersionUpgrades="yes" DowngradeErrorMessage="Uma versão mais recente do Vyse já está instalada."/>
+<MediaTemplate EmbedCab="yes" CompressionLevel="medium"/>
+<Icon Id="Vyse.ico" SourceFile="assets\icons\icon.ico"/>
+<Property Id="ARPPRODUCTICON" Value="Vyse.ico"/>
+<Directory Id="TARGETDIR" Name="SourceDir">
+<Directory Id="DesktopFolder"/><Directory Id="ProgramMenuFolder"/>
+<Directory Id="ProgramFiles64Folder"><Directory Id="INSTALLDIR" Name="Vyse">
+<Component Id="C0" Guid="*" Win64="yes"><File Id="F0" KeyPath="yes" Source="target\Vyse-2.0.5\Vyse.exe"><Shortcut Id="StartMenu" Directory="ProgramMenuFolder" Name="Vyse" WorkingDirectory="INSTALLDIR" Advertise="yes" Icon="Vyse.ico"/><Shortcut Id="Desktop" Directory="DesktopFolder" Name="Vyse" WorkingDirectory="INSTALLDIR" Advertise="yes" Icon="Vyse.ico"/></File></Component>
+<Component Id="C1" Guid="*" Win64="yes"><File Id="F1" KeyPath="yes" Source="target\Vyse-2.0.5\vyse-login.exe"></File></Component>
+<Component Id="C2" Guid="*" Win64="yes"><File Id="F2" KeyPath="yes" Source="target\Vyse-2.0.5\libmpv-2.dll"></File></Component>
+<Component Id="C3" Guid="*" Win64="yes"><File Id="F3" KeyPath="yes" Source="target\Vyse-2.0.5\LICENSE"></File></Component>
+<Component Id="C4" Guid="*" Win64="yes"><File Id="F4" KeyPath="yes" Source="target\Vyse-2.0.5\LICENSE-Keyline.md"></File></Component>
+<Component Id="C5" Guid="*" Win64="yes"><File Id="F5" KeyPath="yes" Source="target\Vyse-2.0.5\LICENSE-rust-glass"></File></Component>
+<Component Id="C6" Guid="*" Win64="yes"><File Id="F6" KeyPath="yes" Source="target\Vyse-2.0.5\THIRD-PARTY-NOTICES.md"></File></Component>
+<Component Id="C7" Guid="*" Win64="yes"><File Id="F7" KeyPath="yes" Source="target\Vyse-2.0.5\VYSE.md"></File></Component>
+</Directory></Directory></Directory>
+<Feature Id="Main" Title="Vyse" Level="1"><ComponentRef Id="C0"/><ComponentRef Id="C1"/><ComponentRef Id="C2"/><ComponentRef Id="C3"/><ComponentRef Id="C4"/><ComponentRef Id="C5"/><ComponentRef Id="C6"/><ComponentRef Id="C7"/></Feature>
+</Product></Wix>
+

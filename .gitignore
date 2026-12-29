@@ -1,0 +1,17 @@
+**/local.properties
+**/.env
+**/.env.*
+**/node_modules/
+**/.gradle/
+**/.idea/
+**/target/
+**/*.jks
+**/*.keystore
+**/*.pfx
+**/*.pem
+**/*.apk
+**/*.aab
+**/*.exe
+**/*.dll
+**/*.sqlite*
+**/google-services.json

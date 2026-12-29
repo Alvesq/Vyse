@@ -1,0 +1,27 @@
+[package]
+name = "vyse-community"
+edition = "2021"
+version = "2.0.1"
+license = "GPL-3.0-or-later"
+
+[features]
+server = ["dep:axum","dep:tokio"]
+
+[[bin]]
+name = "vyse-community"
+path = "src/main.rs"
+required-features = ["server"]
+
+[dependencies]
+argon2 = "0.5"
+rand = "0.8"
+rusqlite = { version = "0.32", features = ["bundled"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+axum = { version = "0.8", optional = true }
+tokio = { version = "1", features = ["rt-multi-thread","macros","net","sync"], optional = true }
+
+[dev-dependencies]
+tower = { version = "0.5", features = ["util"] }
+tempfile = "3"

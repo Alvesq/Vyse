@@ -1,0 +1,11 @@
+<resources>
+    <string name="vyse_previous">Previous track</string>
+    <string name="vyse_next">Next track</string>
+    <string name="vyse_repeat_off">Repeat off</string>
+    <string name="vyse_repeat_all">Repeat queue</string>
+    <string name="vyse_repeat_one">Repeat song</string>
+    <string name="vyse_channel_required">Sign in to YouTube Music with an identifiable channel to sync.</string>
+    <string name="vyse_channel_mismatch">Sync paused. Select the same YouTube channel on both devices.</string>
+    <string name="vyse_channel_active">Both devices are connected on the same channel.</string>
+    <string name="vyse_glass_clear">More transparent glass</string>
+</resources>

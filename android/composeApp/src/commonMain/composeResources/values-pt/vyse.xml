@@ -1,0 +1,11 @@
+<resources>
+    <string name="vyse_previous">Faixa anterior</string>
+    <string name="vyse_next">Próxima faixa</string>
+    <string name="vyse_repeat_off">Repetição desativada</string>
+    <string name="vyse_repeat_all">Repetir fila</string>
+    <string name="vyse_repeat_one">Repetir faixa</string>
+    <string name="vyse_channel_required">Entre no YouTube Music com um canal identificado para sincronizar.</string>
+    <string name="vyse_channel_mismatch">Sincronização pausada. Selecione o mesmo canal do YouTube nos dois aparelhos.</string>
+    <string name="vyse_channel_active">Mesmo canal conectado nos dois aparelhos.</string>
+    <string name="vyse_glass_clear">Vidro mais transparente</string>
+</resources>

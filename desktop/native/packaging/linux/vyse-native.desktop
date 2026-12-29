@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Vyse
+GenericName=Music Player
+Comment=Desktop YouTube Music client
+Exec=vyse-native %u
+Icon=vyse-native
+Terminal=false
+Categories=AudioVideo;Audio;Player;
+MimeType=x-scheme-handler/vyse;
+StartupWMClass=vyse-native
