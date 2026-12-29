@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vyse 2.0.6 · Música no Windows e Android</title>
+<meta name="description" content="Conheça o Vyse, player para Windows e Android com letras sincronizadas, Liquid Glass e importação de playlists. Veja capturas reais e baixe a versão 2.0.6.">
+<meta property="og:title" content="Vyse · Da capa ao refrão">
+<meta property="og:description" content="Letras sincronizadas e controles de vidro no Windows e Android.">
+<meta property="og:image" content="https://alvesq.github.io/Vyse/windows.png">
+<meta property="og:url" content="https://alvesq.github.io/Vyse/">
+<link rel="icon" href="logo.png">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:#030611;color:#f6f4ee;font:400 1rem/1.6 "Segoe UI",system-ui,sans-serif}
+canvas{position:fixed;left:0;top:0;width:100%;height:100lvh;z-index:-1}
+header,section,footer{padding:28px max(24px,3.5vw)}
+header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+header b{display:flex;align-items:center;gap:10px;font-size:1.25rem}
+header img{width:34px;image-rendering:pixelated}
+header a{color:#f6f4ee;text-decoration:none;margin-left:20px}
+header a:hover{text-decoration:underline}
+header,footer{padding-top:16px;padding-bottom:16px}
+body{min-height:100vh;display:flex;flex-direction:column}
+main{flex:1;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));align-content:center;align-items:center;gap:8px}
+section{padding-top:16px;padding-bottom:16px}
+h1{font-size:clamp(2.6rem,7vw,4.6rem);line-height:1.02;letter-spacing:-.03em;margin:0 0 12px}
+h2{font-size:2rem;margin-bottom:18px}
+p{max-width:34rem}
+.linha{display:flex;flex-wrap:wrap;gap:12px;margin:18px 0}
+.b{font:600 .95rem "Segoe UI",system-ui,sans-serif;color:#f6f4ee;background:#0f1727dd;border:1px solid #ffffff2b;border-radius:9999px;padding:12px 24px;cursor:pointer;text-decoration:none;transition:all .25s cubic-bezier(.4,0,.2,1);position:relative;overflow:hidden}
+.b:hover{transform:translateY(-3px) scale(1.02);border-color:#fff9;box-shadow:0 8px 25px rgba(0,245,212,.15)}
+.b:active{transform:scale(.95)}
+.b:focus-visible{outline:3px solid #00f5d4;outline-offset:3px}
+.b.forte,.b[aria-pressed=true]{background:#f6f4ee;color:#0b1020}
+.cores .b{font-size:.8rem;padding:7px 12px}
+#aviso{min-height:1.6em;color:#8ff5e4}
+.caixa{justify-self:end;width:100%;background:#070c1be6;border:1px solid #ffffff1f;border-radius:24px;padding:28px;max-width:40rem;animation:subir .8s ease both}
+ol{padding-left:20px}li{margin:8px 0}
+footer{font-size:.85rem;background:#030611cc;text-align:center;padding:40px max(24px,3.5vw) 30px}
+.footer-logo{display:flex;align-items:center;justify-content:center;gap:10px;font-size:1.3rem;font-weight:600;margin-bottom:16px}
+.footer-logo img{width:36px;height:36px;image-rendering:pixelated}
+.footer-links{display:flex;flex-wrap:wrap;justify-content:center;gap:18px 28px;margin-top:20px}
+.footer-links a{color:#f6f4ee;text-decoration:none;opacity:.75;display:inline-flex;align-items:center;gap:6px;font-size:.82rem;transition:opacity .2s}
+.footer-links a:hover{opacity:1}
+.footer-links svg{width:16px;height:16px;flex-shrink:0}
+nav{display:flex;align-items:center;flex-wrap:wrap}
+header .gh{display:inline-flex;align-items:center;gap:8px;padding:8px 16px;text-decoration:none;background:rgba(255,255,255,0.08)!important;backdrop-filter:blur(16px) saturate(200%);-webkit-backdrop-filter:blur(16px) saturate(200%);border:1px solid rgba(255,255,255,0.25);border-radius:9999px;box-shadow:0 4px 20px rgba(0,0,0,0.2),inset 0 1px 0 rgba(255,255,255,0.1);transition:all .3s ease}
+.gh:hover{background:rgba(255,255,255,0.15)!important;box-shadow:0 6px 30px rgba(0,245,212,.25),inset 0 1px 0 rgba(255,255,255,0.2);transform:translateY(-2px)}
+.gh.pulou{animation:pulo .6s}
+@keyframes subir{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+h1{animation:fadeIn 1s ease both}
+.linha{animation:subir .9s .2s ease both}
+footer{animation:fadeIn 1.2s ease both}
+.grid-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;max-width:1100px;margin:0 auto 40px;text-align:left}
+.card{background:rgba(15,23,39,.45);border:1px solid rgba(56,189,248,.25);border-radius:28px;padding:24px;backdrop-filter:blur(20px) saturate(180%);-webkit-backdrop-filter:blur(20px) saturate(180%);box-shadow:0 8px 32px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.1);transition:all .3s cubic-bezier(.4,0,.2,1);position:relative;overflow:hidden}
+.card::before{content:'';position:absolute;inset:0;border-radius:inherit;background:linear-gradient(135deg,rgba(255,255,255,.12) 0%,transparent 40%,transparent 60%,rgba(56,189,248,.08) 100%);pointer-events:none}
+.card:hover{transform:translateY(-6px) scale(1.01);border-color:rgba(56,189,248,.5);box-shadow:0 12px 40px rgba(56,189,248,.15),inset 0 1px 0 rgba(255,255,255,.15)}
+.card.wide{grid-column:span 2}
+.card.square{grid-column:span 1}
+.icone{width:44px;height:44px;background:rgba(56,189,248,.15);border-radius:14px;display:flex;align-items:center;justify-content:center;margin-bottom:14px;color:#38bdf8;border:1px solid rgba(56,189,248,.3)}
+.card h3{font-size:1.15rem;margin-bottom:8px;color:#f6f4ee}
+.card p{font-size:.9rem;opacity:.75;max-width:none;line-height:1.5}
+.pills{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;max-width:1000px;margin:0 auto}
+@media(max-width:800px){
+.grid-cards{grid-template-columns:1fr}
+.card.wide,.card.square{grid-column:span 1}
+}
+</style>
+<style>
+a{color:#acf1ff}header,main,#instalar{width:min(100%,1360px);margin:auto}main{grid-template-columns:42% 58%;gap:0;padding:65px 0}figure{position:relative;padding:6% 13% 7% 0;margin-right:6%}figure img{display:block;width:100%;border-radius:18px;box-shadow:0 16px 56px #02082080;border:1px solid #ffffff3b}figure a+a{position:absolute;width:21%;right:0;top:8%}figcaption,.notice{font-size:.88rem;opacity:.85;margin:16px 0}.eyebrow{letter-spacing:3px;font-weight:700;color:#b9eeff;margin-bottom:22px}#instalar .caixa{max-width:none;padding:32px}.passos{padding-left:22px}footer p{margin:14px auto;max-width:670px}.card{height:auto;aspect-ratio:auto}.card p{opacity:.92}
+@media(max-width:860px){main{display:flex;flex-direction:column;padding:22px 0}#baixar{width:100%;text-align:center}#baixar p{margin:auto}#baixar .linha{justify-content:center}figure{width:90%;margin:0 auto;padding-bottom:0}figcaption{text-align:center;font-size:.76rem}figure img{border-radius:10px}#instalar .caixa{padding:22px}.grid-cards{grid-template-columns:1fr!important;gap:10px}.grid-cards .card{grid-column:1!important;border-radius:18px;padding:18px;text-align:left}.card .icone{float:left;margin:0 12px 6px 0}.card p{clear:both}#porque{padding:32px 18px!important}header a{margin-left:8px}header nav a:first-child{display:none}header{font-size:.82rem;padding:14px;gap:4px}header .gh{padding:8px}.gh #estrelas{display:none}h1 br{display:none}h1 br:after{content:" "}}
+@media(max-width:540px){.dl{width:100%;justify-content:center}.aba{flex:1}.linha{gap:8px}.pills{gap:6px}.pill{font-size:.75rem}figure{padding:0;display:flex;flex-direction:column;gap:12px}figure a+a{position:static;width:48%;margin:auto;order:-1}figcaption{margin:0}header b{gap:4px}header img{width:26px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style><style>
+details{margin-top:20px;padding-top:14px;border-top:1px solid #ffffff30}summary{cursor:pointer;font-weight:600}details p{margin:10px 0}#sums code{display:block;overflow-wrap:anywhere;font-size:14px;line-height:1.55;color:#a3f3eb;margin:6px 0 14px;user-select:all}.card img{margin-top:12px}a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #94fcff;outline-offset:4px}
+</style></head>
+<body>
+<canvas aria-hidden="true"></canvas>
+<header><b><img src="logo.png" alt="">Vyse</b><nav><a href="#baixar">Baixar</a><a href="#instalar">Como instalar</a><a class="gh b" href="https://github.com/Alvesq/Vyse" target="_blank" rel="noopener"><svg width="20" height="20" fill="currentColor" aria-hidden="true" role="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><title>GitHub</title><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg><span>GitHub</span><span id="estrelas"></span></a></nav></header>
+<main>
+<section id="baixar">
+<div class="eyebrow">VYSE &nbsp; / &nbsp; 2.0.6</div><h1>Da capa <br>ao refrão.</h1>
+<p>Ouça no Windows ou no Android. Acompanhe cada palavra e deixe as cores do álbum tomarem a tela.</p>
+<div class="linha">
+<a class="b dl" data-so="Windows" href="https://github.com/Alvesq/Vyse/releases/download/v2.0.6/Vyse-Setup-2.0.6.exe">Baixar para Windows (91 MB)</a>
+<a class="b dl" data-so="Android" href="https://github.com/Alvesq/Vyse/releases/download/v2.0.6/Vyse-2.0.6-debug.apk">Baixar para Android (97 MB)</a>
+</div>
+<p id="aviso" role="status"></p>
+</section>
+<figure><a href="windows.png"><img src="windows.png" alt="Player do Vyse no Windows com It’s Me, do ILLIT"></a><a href="android.png"><img src="android.png" alt="Aparência e ajustes do Liquid Glass no Android"></a><figcaption>Windows · It’s Me, ILLIT &nbsp; / &nbsp; Android · Aparência</figcaption></figure></main>
+<section id="instalar">
+<div class="caixa">
+<h2>Como instalar</h2>
+<div class="linha" role="group" aria-label="Sistema"><button class="b aba" aria-pressed="true">Windows</button><button class="b aba" aria-pressed="false">Android</button></div>
+<ol class="passos"><li>Baixe o instalador.</li><li>Abra o arquivo Vyse-Setup-2.0.6.exe.</li><li>Siga as etapas na tela e abra o Vyse.</li></ol>
+<ol class="passos" hidden><li>Baixe o APK no celular.</li><li>Toque no arquivo baixado.</li><li>Se o Android pedir, permita instalar apps dessa fonte.</li><li>Toque em Instalar e abra o Vyse.</li></ol>
+<p class="notice">Windows x64 · instalador sem assinatura digital<br>Android 8+ · APK universal de depuração</p>
+<details><summary>Verificar o SHA-256</summary>
+<p>Compare o resultado de <code>Get-FileHash</code> no PowerShell com o valor do seu arquivo.</p>
+<div id="sums"><strong>Vyse-Setup-2.0.6.exe</strong><code>91779b7f6858af620819072bd90b15498c22b772dd6697024e2c358b09f79198</code><strong>Vyse-2.0.6-debug.apk</strong><code>be5fb78fe129fa2d39ca049dac4e490158c39ec603d7ca7c49b35d8259327082</code></div><a href="SHA256SUMS.txt" download>Salvar lista SHA-256</a></details></div>
+</section>
+
+<section id="porque" style="padding:60px max(24px,3.5vw);text-align:center">
+  <p style="color:#ff2d75;font-weight:600;letter-spacing:.1em;font-size:.85rem;margin-bottom:8px">POR QUE VYSE</p>
+  <h2 style="font-size:clamp(2.2rem,5vw,3.4rem);line-height:1.1;margin-bottom:32px">Conheça o Vyse</h2>
+  <div class="grid-cards">
+    <div class="card wide">
+      <div class="icone"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 2C17.523 2 22 6.477 22 12C22 17.523 17.523 22 12 22C6.477 22 2 17.523 2 12C2 6.477 6.477 2 12 2ZM4.9289 4.9289L19.0711 19.0711"/></svg></div>
+      <h3>Do álbum à letra</h3><p>No PC, abra a letra e veja a capa se mover para o lado. Clique no fundo para voltar. Você escolhe em quais telas esse gesto funciona.</p>
+    </div>
+    <div class="card square">
+      <div class="icone"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 4H19C20.65685 4 22 5.34315 22 7V13C22 14.65685 20.65685 16 19 16H5C3.34315 16 2 14.65685 2 13V7C2 5.34315 3.34315 4 5 4ZM12 16V20M8 20H16"/></svg></div>
+      <h3>No Android</h3><p>Deslize para cima para ler a letra e para baixo para voltar ao player em tela cheia.</p>
+    </div>
+    <div class="card square">
+      <div class="icone"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5L6 9H2v6h4l5 4V5zM15.54 8.46a5 5 0 0 1 0 7.07M19.07 4.93a10 10 0 0 1 0 14.14"/></svg></div>
+      <h3>Controle o som</h3><p>No Windows, ajuste a qualidade do áudio e a normalização de volume.</p>
+    </div>
+    <div class="card wide">
+      <div class="icone"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5C9 3.343146 10.343146 2 12 2L12 2C13.656854 2 15 3.343146 15 5L15 11C15 12.656854 13.656854 14 12 14L12 14C10.343146 14 9 12.656854 9 11ZM19 11C19 14.865993 15.865993 18 12 18C8.134007 18 5 14.865993 5 11M12 18V22M8 22H16"/></svg></div>
+      <h3>Palavra por palavra</h3><img loading="lazy" src="letra.gif" style="width:100%;max-width:432px;display:block;border-radius:12px;margin:12px 0" alt="Letra sincronizada de Fastlove, Pt. 1 no Windows"><p>A letra avança com a faixa. Quando há marcações por palavra, o destaque acompanha o canto. A precisão varia conforme a música.</p>
+    </div>
+    <div class="card wide">
+      <div class="icone"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 13H10C13.3137 13 16 15.6863 16 19V20C16 20.5523 15.5523 21 15 21H3C2.44772 21 2 20.5523 2 20V19C2 15.6863 4.68629 13 8 13ZM9 3C10.6569 3 12 4.34315 12 6C12 7.65685 10.6569 9 9 9C7.34315 9 6 7.65685 6 6C6 4.34315 7.34315 3 9 3ZM16 3C17.6569 3 19 4.34315 19 6C19 7.65685 17.6569 9 16 9M18.3333 13.4713C20.554 14.409 22 16.589 22 19V20C22 20.5523 21.5523 21 21 21"/></svg></div>
+      <h3>Sua fila</h3><p>Alterne entre a ordem da playlist e o modo aleatório. Repita uma faixa ou a fila inteira.</p>
+    </div>
+    <div class="card square">
+      <div class="icone"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 20L4 5C4 3.3431 5.3431 2 7 2L17 2C18.6569 2 20 3.3431 20 5L20 18C20 18.2164 19.9298 18.4269 19.8 18.6C19.6053 18.8596 19.5 19.1754 19.5 19.5C19.5 19.8246 19.6053 20.1404 19.8 20.4C19.9298 20.5731 20 20.7836 20 21C20 21.5523 19.5523 22 19 22L6 22C4.8954 22 4 21.1046 4 20C4 18.8954 4.8954 18 6 18L20 18M8 6L8 14"/></svg></div>
+      <h3>Sua biblioteca</h3><p>Entre no YouTube Music para acessar as playlists e curtidas disponíveis na sua conta.</p>
+    </div>
+    <div class="card square">
+      <div class="icone"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7C3 5.3431 4.3431 4 6 4L8.6716 4C9.202 4 9.7107 4.2107 10.0858 4.5858L11.4142 5.9142C11.7893 6.2893 12.298 6.5 12.8284 6.5L18 6.5C19.6569 6.5 21 7.8431 21 9.5L21 17C21 18.6569 19.6569 20 18 20L6 20C4.3431 20 3 18.6569 3 17Z"/></svg></div>
+      <h3>Arquivos locais</h3><p>No PC, escolha uma pasta para ouvir as músicas salvas no computador.</p>
+    </div>
+    <div class="card wide">
+      <div class="icone"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M15.2184 21.4679C14.1819 21.8203 13.0947 22 12 22C6.4772 22 2 17.5228 2 12C2 6.4772 6.4772 2 12 2C17.5228 2 22 6.4772 22 12C22 13.7005 20.6215 15.079 18.921 15.079C18.7666 15.079 18.6124 15.0674 18.4598 15.0443C18.3111 15.0217 18.1608 15.0104 18.0104 15.0104C16.3536 15.0104 15.0104 16.3536 15.0104 18.0104C15.0104 18.6956 15.2449 19.3601 15.675 19.8935C15.8184 20.0713 15.8965 20.2928 15.8965 20.5212C15.8965 20.9494 15.6238 21.3301 15.2184 21.4679Z"/><path fill="currentColor" d="M11.6189 17.1683C11.6189 17.9967 10.9473 18.6683 10.1189 18.6683C9.2905 18.6683 8.6189 17.9967 8.6189 17.1683C8.6189 16.3399 9.2905 15.6683 10.1189 15.6683C10.9473 15.6683 11.6189 16.3399 11.6189 17.1683ZM8.1304 13.1904C8.1304 14.0188 7.4588 14.6904 6.6304 14.6904C5.8019 14.6904 5.1304 14.0188 5.1304 13.1904C5.1304 12.362 5.8019 11.6904 6.6304 11.6904C7.4588 11.6904 8.1304 12.362 8.1304 13.1904ZM9.6109 8.1109C9.6109 8.9393 8.9393 9.6109 8.1109 9.6109C7.2825 9.6109 6.6109 8.9393 6.6109 8.1109C6.6109 7.2825 7.2825 6.6109 8.1109 6.6109C8.9393 6.6109 9.6109 7.2825 9.6109 8.1109ZM14.6904 6.6304C14.6904 7.4588 14.0188 8.1304 13.1904 8.1304C12.362 8.1304 11.6904 7.4588 11.6904 6.6304C11.6904 5.8019 12.362 5.1304 13.1904 5.1304C14.0188 5.1304 14.6904 5.8019 14.6904 6.6304ZM18.6683 10.1189C18.6683 10.9473 17.9967 11.6189 17.1683 11.6189C16.3399 11.6189 15.6683 10.9473 15.6683 10.1189C15.6683 9.2905 16.3399 8.6189 17.1683 8.6189C17.9967 8.6189 18.6683 9.2905 18.6683 10.1189Z" stroke="none"/></g></svg></div>
+      <h3>Liquid Glass</h3><p>Ajuste a transparência no Android e experimente os estilos de player. As cores da capa dão o tom da tela.</p>
+    </div>
+    <div class="card wide">
+      <div class="icone"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 2v20M2 12h20M4.93 4.93l14.14 14.14M19.07 4.93L4.93 19.07"/></svg></div>
+      <h3>Importe playlists</h3><p>Traga uma seleção do Spotify para o Vyse. A disponibilidade das faixas depende do catálogo.</p>
+    </div>
+    <div class="card square">
+      <div class="icone"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M22 12C22 17.5228 17.5228 22 12 22C6.47715 22 2 17.5228 2 12C2 6.47715 6.47715 2 12 2C17.5228 2 22 6.47715 22 12ZM2 12H22M12 2C14.6667 5 16 8.5 16 12C16 15.5 14.6667 19 12 22C9.33333 19 8 15.5 8 12C8 8.5 9.33333 5 12 2Z"/></svg></div>
+      <h3>Capas em movimento</h3><p>Quando há vídeo disponível, o player pode exibir um clipe curto no lugar da capa.</p>
+    </div>
+  </div>
+  <div class="pills">
+    <span class="pill">Teclas de mídia & atalhos</span>
+    <span class="pill">Scrobbling Last.fm + ListenBrainz</span>
+    <span class="pill">Discord Rich Presence</span>
+    <span class="pill">Vídeos de música</span>
+    <span class="pill">Karaokê</span>
+    <span class="pill">Modo teatro</span>
+    <span class="pill">Mini player</span>
+    <span class="pill">Bandeja do sistema</span>
+    <span class="pill">Histórico de reprodução</span>
+    <span class="pill">Estatísticas de escuta</span>
+    <span class="pill">Atualizações automáticas</span>
+  </div>
+</section>
+<footer>
+<img src="logo.png" alt="" width="46"><h2>Créditos</h2>
+<p>Vyse é uma adaptação independente de <a href="https://github.com/SimoHypers/limusic">Limusic</a> e <a href="https://github.com/SimoHypers/limusic-android">Limusic for Android</a>, de <strong>SimoHypers</strong> e colaboradores. A versão Android também inclui trabalho de Tuan Minh Nguyen Duc (maxrave-dev).</p>
+<a href="https://github.com/Alvesq/Vyse">Código no GitHub</a> · <a href="https://github.com/Alvesq/Vyse/blob/main/LICENSE">GNU GPL v3</a> · <a href="https://github.com/Alvesq/Vyse/blob/main/desktop/THIRD-PARTY-NOTICES.md">Terceiros</a></footer>
+<script>
+const $=s=>[...document.querySelectorAll(s)];
+function marca(l,b){l.forEach(x=>x.setAttribute('aria-pressed',x===b))}
+const abas=$('.aba');
+function aba(i){marca(abas,abas[i]);$('.passos').forEach((o,j)=>o.hidden=i!==j)}
+abas.forEach((b,i)=>b.onclick=()=>aba(i));
+const android=/Android/i.test(navigator.userAgent);if(android)document.querySelectorAll(".dl")[1].style.order="-1";
+$('.dl')[android?1:0].classList.add('forte');if(android)aba(1);
+$('.dl').forEach(a=>a.onclick=()=>{document.getElementById('aviso').textContent='Download solicitado para '+a.dataset.so+'. Veja abaixo como instalar.';aba(a.dataset.so==='Android'?1:0)});
+const pal=[['38bdf8','6366f1','312e81','6ee7b7']];
+const rgb=h=>[0,2,4].map(i=>parseInt(h.substr(i,2),16)/255);
+let alvo=pal[0].map(rgb),cor=alvo.map(c=>[...c]);
+let tema=0;
+(function(){
+const c=document.querySelector('canvas'),g=c.getContext('webgl');
+if(!g){c.style.background='linear-gradient(#030611 35%,#0b8f8a 62%,#1458c8 76%,#3b2378)';return}
+const F=`precision highp float;uniform vec2 res,m,cp;uniform float t,k;uniform vec3 c0,c1,c2,c3;
+float faixa(float y,float c,float w){float d=(y-c)/w;return exp(-d*d);}
+void main(){
+vec2 u=gl_FragCoord.xy/res;float x=u.x;
+float ima=exp(-pow((x-m.x)*3.5,2.));
+float idade=1.-k;
+float onda=sin((abs(x-cp.x)-idade*.9)*28.)*exp(-pow((abs(x-cp.x)-idade*.9)*7.,2.))*k*.05;
+float sobe=.17*x*x*x+onda;
+vec3 col=vec3(.012,.024,.067);
+#define F_(cr,y0,w,prof,fase,forca) { float yy=y0+sobe+.012*sin(x*5.+t*.5+fase)+.005*sin(x*13.-t*.8+fase*2.)+(m.y-y0)*ima*prof; float luz=.8+.2*sin(x*29.+sin(x*7.+t*.3+fase)*2.+fase); col=mix(col,cr,clamp(faixa(u.y,yy,w*1.18)*forca*luz*.86,0.,1.)); }
+F_(c1*.45,.60,.090,.05,4.,.45)
+F_(c2,.47,.045,.08,2.,.45)
+F_(c3*.85,.43,.032,.14,5.,.85)
+F_(c0,.32,.055,.22,0.,1.05)
+F_(c1,.20,.060,.16,1.5,1.12)
+F_(c2,.065,.062,.10,3.,.95)
+col*=1.-.75*faixa(u.y,-.04,.06);
+col*=1.-.35*smoothstep(.45,0.,x)*smoothstep(.35,.9,u.y);
+gl_FragColor=vec4(col,1.);}`;
+const p=g.createProgram();
+for(const[y,src]of[[g.VERTEX_SHADER,'attribute vec2 a;void main(){gl_Position=vec4(a,0,1);}'],[g.FRAGMENT_SHADER,F]]){const h=g.createShader(y);g.shaderSource(h,src);g.compileShader(h);if(!g.getShaderParameter(h,g.COMPILE_STATUS))console.error(g.getShaderInfoLog(h));g.attachShader(p,h)}
+g.linkProgram(p);g.useProgram(p);
+g.bindBuffer(g.ARRAY_BUFFER,g.createBuffer());g.bufferData(g.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),g.STATIC_DRAW);
+g.enableVertexAttribArray(0);g.vertexAttribPointer(0,2,g.FLOAT,false,0,0);
+const U=n=>g.getUniformLocation(p,n);
+let mx=.6,my=.3,tx=mx,ty=my,k=0,cx=.5,cy=.5,ant=0;
+const pos=e=>[e.clientX/innerWidth,1-e.clientY/innerHeight];
+addEventListener('pointermove',e=>[tx,ty]=pos(e));
+addEventListener('pointerdown',e=>{[cx,cy]=pos(e);[tx,ty]=[cx,cy];k=1});
+const calmo=matchMedia('(prefers-reduced-motion: reduce)').matches;
+(function desenha(now=0){
+const dt=Math.min((now-ant)/1000,.05);ant=now;
+const w=c.clientWidth*.75|0,h=c.clientHeight*.75|0;
+if(c.width!==w||c.height!==h){c.width=w;c.height=h;g.viewport(0,0,w,h)}
+const e=1-Math.exp(-4*dt);mx+=(tx-mx)*e;my+=(ty-my)*e;k=Math.max(0,k-dt*.7);
+cor.forEach((v,i)=>{v.forEach((_,j)=>v[j]+=(alvo[i][j]-v[j])*(calmo?1:1-Math.exp(-0.18*dt)));g.uniform3fv(U('c'+i),v)});
+g.uniform2f(U('res'),w,h);g.uniform2f(U('m'),mx,my);g.uniform2f(U('cp'),cx,cy);
+g.uniform1f(U('t'),calmo?0:now/1000);g.uniform1f(U('k'),calmo?0:k);
+g.drawArrays(g.TRIANGLES,0,3);if(!calmo)requestAnimationFrame(desenha)})();
+})();
+</script>
+</body></html>
