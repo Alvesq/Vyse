@@ -515,6 +515,7 @@ fun FullscreenLyricsSheet(
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val coroutineScope = rememberCoroutineScope()
     ModalBottomSheet(
+        sheetGesturesEnabled = false,
         onDismissRequest = onDismiss,
         containerColor = Color.Black,
         contentColor = Color.Transparent,

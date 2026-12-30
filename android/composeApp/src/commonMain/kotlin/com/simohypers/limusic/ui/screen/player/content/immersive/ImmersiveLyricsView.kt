@@ -316,7 +316,7 @@ internal fun ImmersiveLyricsView(
                         interactionTick++
                         actions.onUIEvent(UIEvent.PlayPause)
                     },
-                    modifier = Modifier.size(52.dp).vyseGlass(26.dp, Color.Black.copy(alpha = 0.26f)),
+                    modifier = Modifier.size(52.dp).vyseGlass(17.dp, Color.Black.copy(alpha = 0.26f)),
                 ) {
                     val playing = state.controllerState.isPlaying
                     Icon(

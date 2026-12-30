@@ -860,7 +860,7 @@ private fun ReviewView(
                 }
             }
             item {
-                Row(
+                com.simohypers.limusic.ui.component.CorridorRow(
                     Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 12.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {

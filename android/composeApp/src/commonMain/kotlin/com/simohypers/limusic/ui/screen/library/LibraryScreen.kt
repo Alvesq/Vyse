@@ -511,7 +511,7 @@ fun LibraryScreen(
             }
         }
         if (lockedChip == null) {
-            Row(
+            com.simohypers.limusic.ui.component.CorridorRow(
                 modifier =
                     Modifier
                         .horizontalScroll(chipRowState)

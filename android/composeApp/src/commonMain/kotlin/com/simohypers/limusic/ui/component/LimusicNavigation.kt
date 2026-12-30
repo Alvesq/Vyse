@@ -89,9 +89,9 @@ fun LimusicNavigationBar(
 ) {
     val (currentTab, onTabClick) = rememberTabClicks(navController, tabs, onReselect)
     val position = animateFloatAsState(currentTab.coerceAtLeast(0).toFloat(),
-        spring(dampingRatio = 0.78f, stiffness = 300f), label = "tabLens")
+        androidx.compose.animation.core.tween(460), label = "tabLens")
     val trail = animateFloatAsState(currentTab.coerceAtLeast(0).toFloat(),
-        spring(dampingRatio = 0.84f, stiffness = 185f), label = "tabTrailingEdge")
+        androidx.compose.animation.core.tween(530), label = "tabTrailingEdge")
     val accent = MaterialTheme.colorScheme.primary
     val inset = NavigationBarDefaults.windowInsets.asPaddingValues().calculateBottomPadding()
     Column(modifier.vyseGlass(26.dp, MaterialTheme.colorScheme.surface.copy(alpha = 0.78f), backdrop)) {
@@ -105,7 +105,16 @@ fun LimusicNavigationBar(
                     val x = if (layoutDirection == LayoutDirection.Rtl) size.width - center else center
                     val w = (cell * 0.78f + kotlin.math.abs(position.value - trail.value) * cell * 0.34f).coerceAtMost(cell * 1.24f)
                     val h = (size.height - inset.toPx() - 10.dp.toPx()).coerceAtLeast(0f)
-                    drawRoundRect(accent.copy(alpha = 0.16f), Offset(x - w / 2f, 5.dp.toPx()), Size(w, h), CornerRadius(h / 2f))
+                    drawRoundRect(accent.copy(alpha = 0.16f), Offset(x - w / 2f, 5.dp.toPx()), Size(w, h), CornerRadius(h * 0.31f))
+                    drawRoundRect(
+                        brush = androidx.compose.ui.graphics.Brush.verticalGradient(
+                            listOf(androidx.compose.ui.graphics.Color.White.copy(alpha = 0.48f),
+                                androidx.compose.ui.graphics.Color.White.copy(alpha = 0.04f),
+                                accent.copy(alpha = 0.28f)), startY = 5.dp.toPx(), endY = h),
+                        topLeft = Offset(x - w / 2f, 5.dp.toPx()), size = Size(w, h),
+                        cornerRadius = CornerRadius(h * 0.31f),
+                        style = androidx.compose.ui.graphics.drawscope.Stroke(1.dp.toPx()),
+                    )
                 },
             containerColor = androidx.compose.ui.graphics.Color.Transparent,
             tonalElevation = 0.dp,
@@ -121,9 +130,11 @@ fun LimusicNavigationBar(
                     icon = {
                         Icon(tab.icon, contentDescription = if (compact) stringResource(tab.title) else null,
                             modifier = Modifier.graphicsLayer {
-                                scaleX = 1f + emphasis.value * 0.11f
+                                // The travelling lens also lifts the intermediate icons.
+                                val proximity = (1f - kotlin.math.abs(position.value - index)).coerceIn(0f, 1f)
+                                scaleX = 1f + proximity * 0.15f + emphasis.value * 0.025f
                                 scaleY = scaleX
-                                translationY = -1.5.dp.toPx() * emphasis.value
+                                translationY = -3.dp.toPx() * proximity
                             })
                     },
                     label =

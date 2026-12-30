@@ -256,9 +256,9 @@ interface DataStoreManager {
 
     fun setPlaybackSpeed(speed: Float)
 
-    val pitch: Flow<Int>
+    val pitch: Flow<Float>
 
-    fun setPitch(pitch: Int)
+    fun setPitch(pitch: Float)
 
     val dataSyncId: Flow<String>
 

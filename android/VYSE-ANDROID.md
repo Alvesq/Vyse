@@ -2,7 +2,7 @@
 
 ## Instalação de teste
 
-No Android, use o APK universal de depuração do Vyse (`com.vyse.android`, Android 8.0 ou superior). Este identificador cria um aplicativo separado da base Android anterior. A instalação não importa dados de outro pacote. No Windows, extraia o ZIP para uma pasta nova e abra `Vyse.exe` com `vyse-login.exe` e `libmpv-2.dll` na mesma pasta. Feche o Vyse antigo antes de iniciar esta versão. O aplicativo de PC usa o perfil local existente do Vyse. Faça uma cópia do perfil antes de testar se quiser poder voltar à versão anterior com o mesmo banco.
+No Android, use o APK universal de produção assinado do Vyse (`com.vyse.android`, Android 8.0 ou superior). Se instalou a versão debug, faça backup dos dados antes de removê-la para trocar de assinatura. Este identificador cria um aplicativo separado da base Android anterior. A instalação não importa dados de outro pacote. No Windows, extraia o ZIP para uma pasta nova e abra `Vyse.exe` com `vyse-login.exe` e `libmpv-2.dll` na mesma pasta. Feche o Vyse antigo antes de iniciar esta versão. O aplicativo de PC usa o perfil local existente do Vyse. Faça uma cópia do perfil antes de testar se quiser poder voltar à versão anterior com o mesmo banco.
 
 ## Sincronização
 
@@ -26,7 +26,7 @@ O compartilhamento da conta também inclui novas playlists importadas localmente
 
 ## Player
 
-O estilo imersivo é o padrão em perfis novos. Os cinco controles são aleatório, anterior, reproduzir/pausar, próxima e repetição. Toque novamente em repetição para alternar os modos de fila, faixa e desligado. A qualidade do áudio permanece nas configurações. Deslize para cima no player imersivo ou sobre a capa nos outros estilos para ver a letra. Arraste para baixo nas letras para voltar ao player. As barras do sistema ficam ocultas no player e nas letras. A disponibilidade das letras depende da faixa e do provedor.
+O estilo imersivo é o padrão em perfis novos. Os cinco controles são aleatório, anterior, reproduzir/pausar, próxima e repetição. Toque novamente em repetição para alternar os modos de fila, faixa e desligado. A qualidade do áudio permanece nas configurações. Deslize para cima no player imersivo ou sobre a capa nos outros estilos para ver a letra. Use a seta superior para voltar ao player. O arraste fica reservado à rolagem da letra. As barras do sistema ficam ocultas no player e nas letras. A disponibilidade das letras depende da faixa e do provedor.
 
 Em **Configurações → Aparência**, use **Liquid Glass** para ligar ou desligar o efeito e **Vidro mais transparente** para ajustar a transparência. A opção de arte animada controla o vídeo do perfil do artista. Nos artistas relacionados, a foto é quadrada e o nome em texto permanece disponível quando o logotipo não carregar.
 

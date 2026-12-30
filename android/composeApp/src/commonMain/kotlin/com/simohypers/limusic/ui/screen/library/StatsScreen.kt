@@ -240,7 +240,7 @@ fun StatsScreen(
                 else -> {
                     val s = current.stats
                     item(key = "ranges") {
-                        Row(
+                        com.simohypers.limusic.ui.component.CorridorRow(
                             Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 4.dp),
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                         ) {

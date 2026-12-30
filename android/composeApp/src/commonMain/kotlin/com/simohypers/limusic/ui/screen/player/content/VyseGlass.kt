@@ -19,6 +19,7 @@ import com.simohypers.limusic.domain.manager.DataStoreManager
 import org.koin.compose.koinInject
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
@@ -58,7 +59,11 @@ internal fun Modifier.vyseGlass(
             Color.Black.copy(alpha = 0.045f)))
     }
     val outline = PrismalRoundedRectangle(radius)
-    return pointerInput(Unit) {
+    return graphicsLayer {
+        val pressure = intensity.value.coerceIn(0f, 1f)
+        scaleX = 1f + pressure * 0.015f
+        scaleY = 1f + pressure * 0.032f
+    }.pointerInput(Unit) {
         // Observe the initial pass. Navigation, seek and vertical swipes own the gesture.
         awaitEachGesture {
             val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
@@ -85,7 +90,7 @@ internal fun Modifier.vyseGlass(
                 drawRect(Brush.radialGradient(
                     listOf(Color.White.copy(alpha = 0.18f * intensity.value.coerceIn(0f, 1f)), Color.Transparent),
                     center = contact,
-                    radius = size.minDimension * 1.65f,
+                    radius = size.minDimension * (0.95f + 0.7f * intensity.value.coerceIn(0f, 1f)),
                 ))
             }
         },

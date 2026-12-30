@@ -327,7 +327,8 @@ fun LimusicMiniPlayer(
                     MiniPlayerTrack(song = neighbour, remoteDevice = null, isPlaying = false, waitingForNetwork = false, suggested = track?.suggested == true)
                 }
             }
-            if (!control.isLocalSong) {
+            val localProfile by com.simohypers.limusic.account.VyseAccounts.profile.collectAsStateWithLifecycle()
+            if (!control.isLocalSong || localProfile.name.isNotEmpty()) {
                 IconButton(onClick = { sharedViewModel.onUIEvent(UIEvent.ToggleLike) }) {
                     Icon(
                         imageVector = if (control.isLiked) LimusicIcons.Favorite else LimusicIcons.FavoriteBorder,

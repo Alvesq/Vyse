@@ -118,7 +118,7 @@ impl HttpClient for Http {
         let job = vyse_core::rt::spawn(async move {
             let resp = vyse_core::http::client().get(&url).send().await?;
             let status = resp.status().as_u16();
-            anyhow::Ok((url, status, resp.bytes().await?.to_vec()))
+            anyhow::Ok((url, status, resp.bytes().await?))
         });
         Box::pin(async move {
             let (url, status, body) = job.await??;
@@ -134,30 +134,32 @@ impl HttpClient for Http {
 /// let go (`ui/covers.rs`, D51) decodes again from here instead of downloading again. A 400 px
 /// cover is tens of KB here and 640 KB decoded.
 static FETCHED: Mutex<Fetched> = Mutex::new(Fetched { by_url: None, bytes: 0, tick: 0 });
-const KEEP_FETCHED: usize = 24 << 20;
+const KEEP_FETCHED: usize = 12 << 20;
 
 struct Fetched {
-    by_url: Option<HashMap<String, (Vec<u8>, u64)>>,
+    by_url: Option<HashMap<String, (bytes::Bytes, u64)>>,
     bytes: usize,
     tick: u64,
 }
 
 impl Fetched {
-    fn get(&mut self, url: &str) -> Option<Vec<u8>> {
+    fn get(&mut self, url: &str) -> Option<bytes::Bytes> {
         self.tick += 1;
         let (body, used) = self.by_url.as_mut()?.get_mut(url)?;
         *used = self.tick;
         Some(body.clone())
     }
 
-    fn put(&mut self, url: String, body: Vec<u8>) {
+    fn put(&mut self, url: String, body: bytes::Bytes) {
+        let limit = if crate::memory::constrained() { 6 << 20 } else { KEEP_FETCHED };
+        if body.len() > limit { return; }
         self.tick += 1;
         let map = self.by_url.get_or_insert_with(HashMap::new);
         self.bytes += body.len();
         if let Some((old, _)) = map.insert(url, (body, self.tick)) {
             self.bytes -= old.len();
         }
-        while self.bytes > KEEP_FETCHED {
+        while self.bytes > limit {
             let Some(oldest) =
                 map.iter().min_by_key(|(_, (_, used))| *used).map(|(u, _)| u.clone())
             else {
@@ -468,6 +470,17 @@ fn soften(svg: &[u8]) -> Vec<u8> {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn cover_cache_shares_immutable_downloads() {
+        let mut cache = super::Fetched { by_url: None, bytes: 0, tick: 0 };
+        let data = bytes::Bytes::from(vec![1u8; 1000]);
+        cache.put("a".into(), data.clone());
+        assert_eq!(cache.get("a").unwrap().as_ptr(), data.as_ptr());
+        cache.put("a".into(), bytes::Bytes::from_static(b"next"));
+        assert_eq!(cache.bytes, 4);
+        assert_eq!(data.len(), 1000);
+    }
+
     #[test]
     fn every_icon_loads() {
         use gpui::AssetSource;

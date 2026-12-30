@@ -12,6 +12,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.toArgb
 import androidx.lifecycle.viewModelScope
+import com.simohypers.limusic.account.VyseAccounts
 import com.simohypers.limusic.common.AppIdentity
 import com.simohypers.limusic.common.Config.DOWNLOAD_CACHE
 import com.simohypers.limusic.common.Config.PLAYLIST_CLICK
@@ -199,7 +200,10 @@ class SharedViewModel(
                 volume = 1f,
             ),
         )
-    val controllerState: StateFlow<ControlState> = _controllerState
+    val controllerState: StateFlow<ControlState> =
+        combine(_controllerState, nowPlayingState, VyseAccounts.profile) { controls, now, profile ->
+            if (profile.name.isEmpty()) controls else controls.copy(isLiked = now?.track?.videoId?.let(profile.likes::containsKey) == true)
+        }.stateIn(viewModelScope, SharingStarted.Eagerly, _controllerState.value)
     private val _getVideo: MutableStateFlow<Boolean> = MutableStateFlow(false)
     val getVideo: StateFlow<Boolean> = _getVideo
 
@@ -256,6 +260,9 @@ class SharedViewModel(
     }
 
     init {
+        viewModelScope.launch {
+            runCatching { VyseAccounts.store.restore() }.onFailure { Logger.w("Vyse", "Falha ao restaurar perfil local") }
+        }
         viewModelScope.launch {
             log("SharedViewModel init")
             if (dataStoreManager.appVersion.first() != VersionManager.getVersionName()) {
@@ -1093,7 +1100,13 @@ class SharedViewModel(
 
                 UIEvent.ToggleLike -> {
                     Logger.d(tag, "ToggleLike")
-                    mediaPlayerHandler.onPlayerEvent(PlayerEvent.ToggleLike)
+                    if (VyseAccounts.profile.value.name.isNotEmpty()) {
+                        nowPlayingState.value?.track?.let { track ->
+                            runCatching { VyseAccounts.store.like(track) }.onFailure { Logger.w("Vyse", "Falha ao salvar curtida local") }
+                        }
+                    } else {
+                        mediaPlayerHandler.onPlayerEvent(PlayerEvent.ToggleLike)
+                    }
                 }
 
                 is UIEvent.UpdateVolume -> {

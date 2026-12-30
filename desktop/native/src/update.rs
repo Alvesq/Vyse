@@ -1,13 +1,4 @@
-//! The app updates itself (D86, D87, D142). A beta is a prerelease of its own (`native-v<version>`), a
-//! stable release is GitHub's Latest (`v<version>`), and the permanent `native` prerelease holds the
-//! channel's `latest.json`, and `beta.json` for who asked for betas (D195), in the Tauri updater's format and signed with its key. The release workflow
-//! (`.github/workflows/native-release.yml`) ships each system's installer, and an update arrives in
-//! the shape the copy was installed in: on Linux the AppImage, renamed over the running one; on
-//! macOS the `.app`, swapped whole; on Windows the setup, run silently once this copy has quit.
-//!
-//! On Linux and macOS the new copy is started before this one quits and waits for it to exit
-//! (`wait_for_parent`); on Windows the setup waits, installs, and starts it.
-
+//! Vyse reads release metadata from Alvesq/Vyse. Installation is manual for Inno Setup.
 use std::io::Read;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
@@ -16,10 +7,8 @@ use std::time::Duration;
 
 use base64::Engine as _;
 
-/// The channel's manifest: the `native` prerelease, moved to each release as it is published. Not
-/// the Latest release's own `latest.json`: that one is the classic app's (D142).
-#[cfg(test)]
-const MANIFEST: &str = "https://example.org/releases/download/native/latest.json";
+const RELEASES: &str = "https://api.github.com/repos/Alvesq/Vyse/releases";
+const MANIFEST: &str = "https://github.com/Alvesq/Vyse/releases/download/native/latest.json";
 /// The Tauri app's updater key: every Vyse build is signed with it.
 const PUBKEY: &str = "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDk0MENDMzA1NUFGMDI0NTQKUldSVUpQQmFCY01NbENPbW9XOTRvVU9YQ2lCQytOU2RyeDhHNFhkWHlNc1dITkFmbkd1ZTBlM1gK";
 /// Beside the AppImage or the `.app`, what the update is written or unpacked into before the swap.
@@ -66,19 +55,18 @@ impl Update {
 
     /// Its release on GitHub, for the notes and the manual download.
     pub fn page(&self) -> String {
-        release_page(&self.version)
+        if self.url.starts_with("https://github.com/Alvesq/Vyse/releases/tag/") { self.url.clone() } else { release_page(&self.version) }
     }
 }
 
 /// A beta's tag is `native-v<version>`, a stable release's `v<version>` (native-release.yml).
 pub fn release_page(version: &str) -> String {
     let kind = if version.contains('-') { "native-v" } else { "v" };
-    let base = std::env::var("VYSE_RELEASE_PAGE").unwrap_or_default();
+    let base = "https://github.com/Alvesq/Vyse/releases";
     format!("{base}/tag/{kind}{version}")
 }
 
 /// The version a release's tag names, when it is one of this app's: the classic app's end at 1.x.
-#[cfg(test)]
 fn tag_version(tag: &str) -> Option<&str> {
     let version = tag.strip_prefix("native-v").or_else(|| tag.strip_prefix('v'))?;
     (semver::Version::parse(version).ok()?.major >= 2).then_some(version)
@@ -140,16 +128,11 @@ pub struct Notes {
 /// Portable Vyse builds have their own versions. Reading the upstream
 /// release feed would show unrelated features and versions on startup.
 pub async fn release_notes(_need: Option<String>) -> Result<Vec<Notes>, String> {
-    Ok(vec![Notes {
-        version: env!("CARGO_PKG_VERSION").into(),
-        date: String::new(),
-        body: crate::i18n::t("vyse_ui.release_notes"),
-    }])
+    Ok(native_notes(&fetch(RELEASES).await?))
 }
 
 /// This app's releases in GitHub's list, drafts left out. The permanent `native` prerelease (the
 /// manifest's home) has no version and drops out with the classic app's.
-#[cfg(test)]
 fn native_notes(list: &serde_json::Value) -> Vec<Notes> {
     let list = list.as_array().map(Vec::as_slice).unwrap_or_default();
     list.iter()
@@ -170,18 +153,24 @@ fn user_agent() -> String {
     format!("Vyse/{}", env!("CARGO_PKG_VERSION"))
 }
 
-/// Asks the channel, and with `beta` its list of betas too. `VYSE_UPDATE_MANIFEST` points it
-/// elsewhere for a test; the signature is still checked against the real key.
+/// GitHub releases are offered for manual installation. Never send an unsigned
+/// Inno installer through the legacy signed NSIS installer.
 pub async fn check(beta: bool) -> Result<Option<Update>, String> {
-    // Never let an upstream update replace a Vyse installation.
-    let Ok(url) = std::env::var("VYSE_UPDATE_MANIFEST") else { return Ok(None) };
-    let (current, platform) = (env!("CARGO_PKG_VERSION"), platform());
-    let stable = pick(&fetch(&url).await?, current, &platform);
-    if !beta {
-        return stable;
-    }
-    let betas = fetch(&beta_manifest(&url)).await;
-    newest(stable, betas.and_then(|m| pick(&m, current, &platform)))
+    let list = fetch(RELEASES).await?;
+    let current = semver::Version::parse(env!("CARGO_PKG_VERSION")).map_err(|e| e.to_string())?;
+    Ok(list.as_array().ok_or("invalid release list")?.iter().filter_map(|r| {
+        if r["draft"] == true || (!beta && r["prerelease"] == true) { return None; }
+        let tag = r["tag_name"].as_str()?;
+        let v = semver::Version::parse(tag_version(tag)?).ok()?;
+        if v <= current || (!beta && !v.pre.is_empty()) { return None; }
+        let asset = format!("Vyse-Setup-{v}.exe");
+        if !r["assets"].as_array()?.iter().any(|a| a["name"].as_str() == Some(asset.as_str())) { return None; }
+        Some((v.clone(), Update {
+            version: v.to_string(),
+            url: format!("https://github.com/Alvesq/Vyse/releases/tag/{tag}"),
+            signature: String::new(),
+        }))
+    }).max_by(|a,b| a.0.cmp(&b.0)).map(|(_,up)|up))
 }
 
 /// The list of betas, beside the channel's own.

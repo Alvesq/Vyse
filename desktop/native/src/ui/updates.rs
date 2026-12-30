@@ -61,7 +61,7 @@ impl Updates {
 pub(super) fn init(state: &vyse_core::state::AppState, cx: &mut App) {
     cx.set_global(Updates {
         available: None,
-        can_install: update::can_install(),
+        can_install: false, // Vyse ships Inno Setup via its own GitHub release page.
         checking: false,
         installing: None,
         checked: false,

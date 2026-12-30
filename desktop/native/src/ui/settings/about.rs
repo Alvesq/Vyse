@@ -114,9 +114,7 @@ impl Settings {
                 ],
             ),
         ];
-        // A fork without a release channel must not offer to replace itself
-        // with the upstream build.
-        if std::env::var_os("VYSE_UPDATE_MANIFEST").is_some() {
+        {
             sections.push(Section::new(
                 "settings.sections.updates",
                 vec![

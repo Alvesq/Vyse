@@ -1,6 +1,5 @@
 package com.simohypers.limusic.updater
 
-import com.simohypers.limusic.BuildKonfig
 import com.simohypers.limusic.common.AppIdentity
 import com.simohypers.limusic.domain.manager.DataStoreManager
 import com.simohypers.limusic.expect.downloadAndInstallApk
@@ -95,12 +94,10 @@ object Updater {
 
     private val settings get() = getKoin().get<DataStoreManager>()
 
-    /** Debug builds can read a local test server instead (`limusic.updateBase` in local.properties). */
-    private val base get() = BuildKonfig.updateBase.takeIf { identity.isDevBuild && it.isNotBlank() }
+    private const val base = "https://api.github.com/repos/Alvesq/Vyse"
 
     /** The body, or null for a 404: /releases/latest answers that while only prereleases exist. */
     private suspend fun fetch(path: String): String? {
-        val base = this.base ?: return null
         val response =
             http.get("$base$path") {
                 header("Accept", "application/vnd.github+json")
@@ -135,11 +132,14 @@ object Updater {
             .filter { !it.draft }
             .mapNotNull { release ->
                 val version = release.tag.removePrefix("v").takeIf(::isVersion) ?: return@mapNotNull null
-                val apk =
-                    release.assets.firstOrNull { it.name.endsWith("-$abi.apk") }
-                        ?: release.assets.firstOrNull { it.name.endsWith("-universal.apk") }
-                // No digest, no install: it is the only check on the download besides the signature.
-                val sha256 = apk?.digest?.removePrefix("sha256:")?.takeIf { it != apk.digest } ?: return@mapNotNull null
+                val prefix = "https://github.com/Alvesq/Vyse/releases/download/v$version/"
+                val candidates = listOf("Vyse-$version-$abi.apk", "Vyse-$version-universal.apk",
+                    "Vyse-$version.apk") + if (identity.isDevBuild) listOf("Vyse-$version-debug.apk") else emptyList()
+                val apk = candidates.firstNotNullOfOrNull { name ->
+                    release.assets.firstOrNull { it.name == name && it.url == prefix + name }
+                } ?: return@mapNotNull null
+                val sha256 = apk.digest?.takeIf { it.matches(Regex("sha256:[a-fA-F0-9]{64}")) }
+                    ?.substringAfter(':') ?: return@mapNotNull null
                 AvailableUpdate(version, apk.url, sha256.lowercase())
             }.maxWithOrNull { a, b -> compareVersions(a.version, b.version) }
             ?.takeIf { compareVersions(it.version, current) > 0 }

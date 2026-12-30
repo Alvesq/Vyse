@@ -627,7 +627,7 @@ impl Asset for ImageAssetLoader {
         let asset_source = cx.asset_source().clone();
         async move {
             let bytes = match source.clone() {
-                Resource::Path(uri) => fs::read(uri.as_ref())?,
+                Resource::Path(uri) => fs::read(uri.as_ref())?.into(),
                 Resource::Uri(uri) => {
                     use anyhow::Context as _;
                     use futures::AsyncReadExt as _;
@@ -636,8 +636,19 @@ impl Asset for ImageAssetLoader {
                         .get(uri.as_ref(), ().into(), true)
                         .await
                         .with_context(|| format!("loading image asset from {uri:?}"))?;
-                    let mut body = Vec::new();
-                    response.body_mut().read_to_end(&mut body).await?;
+                    // Vyse: the HTTP cache owns immutable Bytes. Share that allocation
+                    // until decode finishes, including for a partially consumed body.
+                    let body = match &response.body().0 {
+                        http_client::Inner::Bytes(cursor) => {
+                            let data = cursor.get_ref();
+                            data.slice((cursor.position() as usize).min(data.len())..)
+                        }
+                        _ => {
+                            let mut data = Vec::new();
+                            response.body_mut().read_to_end(&mut data).await?;
+                            data.into()
+                        }
+                    };
                     if !response.status().is_success() {
                         let mut body = String::from_utf8_lossy(&body).into_owned();
                         let first_line = body.lines().next().unwrap_or("").trim_end();
@@ -653,7 +664,7 @@ impl Asset for ImageAssetLoader {
                 Resource::Embedded(path) => {
                     let data = asset_source.load(&path).ok().flatten();
                     if let Some(data) = data {
-                        data.to_vec()
+                        data.into_owned().into()
                     } else {
                         return Err(ImageCacheError::Asset(
                             format!("Embedded resource not found: {}", path).into(),

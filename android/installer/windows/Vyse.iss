@@ -1,6 +1,6 @@
-#define Version "2.0.6"
+#define Version "2.0.61"
 #ifndef SourceApp
-  #define SourceApp "..\..\build\entrega-2.0.6-glass\Vyse-PC-2.0.6"
+  #define SourceApp "..\..\build\entrega-2.0.61\Vyse-PC-2.0.61"
 #endif
 [Setup]
 AppId={{3B0C80A4-A950-4A3E-A0B2-06D8F01F0327}
@@ -38,7 +38,7 @@ WizardSizePercent=118,114
 WizardResizable=yes
 ShowLanguageDialog=no
 ShowTasksTreeLines=no
-OutputDir=..\..\build\entrega-2.0.6-glass
+OutputDir=..\..\build\entrega-2.0.61
 OutputBaseFilename=Vyse-Setup-{#Version}
 Compression=lzma2/fast
 SolidCompression=yes

@@ -228,7 +228,7 @@ private fun ClassicLayout(
 ) {
     val sharedViewModel = koinInject<SharedViewModel>()
     var view by rememberSaveable { mutableStateOf(if (lyricsPageClose != null) ClassicView.LYRICS else ClassicView.PLAYER) }
-    // Back leaves Queue or Lyrics for the cover before it closes the player.
+    LockSheetForLyrics(view == ClassicView.LYRICS)
     PlatformBackHandler(enabled = view != ClassicView.PLAYER) { lyricsPageClose?.invoke() ?: run { view = ClassicView.PLAYER } }
     // The mini player's lyrics button opens the player on its lyrics.
     val lyricsRequested by sharedViewModel.fullscreenLyricsRequest.collectAsStateWithLifecycle()
@@ -255,12 +255,12 @@ private fun ClassicLayout(
     }
     LaunchedEffect(view) { touched() }
     // Tapping the square of the view on screen goes back to the cover.
-    val toggle: (ClassicView) -> Unit = { to -> view = if (view == to) ClassicView.PLAYER else to }
+    val toggle: (ClassicView) -> Unit = { to -> if (view != ClassicView.LYRICS) view = if (view == to) ClassicView.PLAYER else to }
 
     val background = MaterialTheme.colorScheme.background
     if (lyricsPageClose != null) com.simohypers.limusic.ui.screen.player.PlayerSystemBars()
     val closeLyrics: () -> Unit = lyricsPageClose ?: { view = ClassicView.PLAYER }
-    Box(Modifier.fillMaxSize().background(background).swipeToLyrics(view == ClassicView.LYRICS, downward = true, open = closeLyrics)) {
+    Box(Modifier.fillMaxSize().background(background)) {
         // Modifier.blur does nothing before Android 12; the cover-coloured gradient stands in there.
         if (isLyricsBlurSupported()) {
             PagerFrostedCover(state, wash = background)
@@ -351,7 +351,7 @@ private fun ClassicLayout(
                         if (!state.isShort) Spacer(Modifier.height(RAISE))
                     }
                 }
-                if (lyricsPageClose == null) {
+                if (lyricsPageClose == null && view != ClassicView.LYRICS) {
                     Spacer(Modifier.height(if (state.isShort) 12.dp else 28.dp))
                     BottomRow(state, actions, view, onQueue = { toggle(ClassicView.QUEUE) }, onLyrics = { toggle(ClassicView.LYRICS) })
                 }
@@ -812,6 +812,8 @@ private fun TitleRow(
                             modifier = Modifier.size(26.dp),
                         )
                     }
+                }
+                if (state.canLike) {
                     IconButton(onClick = { actions.onUIEvent(UIEvent.ToggleLike) }, modifier = Modifier.size(40.dp)) {
                         Icon(
                             if (liked) LimusicIcons.Favorite else LimusicIcons.FavoriteBorder,

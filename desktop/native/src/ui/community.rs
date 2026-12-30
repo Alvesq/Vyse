@@ -232,11 +232,7 @@ impl Render for Profile {
         let muted = cx.theme().muted_foreground;
         let surface =
             div().flex().flex_col().gap_3().child(div().text_sm().text_color(muted).child(t(
-                if std::env::var_os("VYSE_COMMUNITY_URL").is_some() {
-                    "vyse_ui.hub"
-                } else {
-                    "vyse_ui.local"
-                },
+                "vyse_ui.local",
             )));
         if session.token.is_empty() {
             return surface.child(Input::new(&self.user)).child(Input::new(&self.password)).child(

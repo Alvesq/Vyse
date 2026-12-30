@@ -255,13 +255,19 @@ impl DirectWriteState {
         for font_data in fonts {
             match font_data {
                 Cow::Borrowed(data) => unsafe {
+                    // Vyse: embedded bytes are &'static [u8] in the executable.
+                    // A non-null lifetime token lets DirectWrite reference those
+                    // pages instead of copying every bundled face to private RAM.
+                    // The system collection is independent of this custom set.
+                    // Imported (owned) fonts below still require a copy.
+                    let owner = self.system_font_collection.cast::<IUnknown>()?;
                     let font_file = components
                         .in_memory_loader
                         .CreateInMemoryFontFileReference(
                             &components.factory,
                             data.as_ptr().cast(),
                             data.len() as _,
-                            None,
+                            &owner,
                         )?;
                     components.builder.AddFontFile(&font_file)?;
                 },

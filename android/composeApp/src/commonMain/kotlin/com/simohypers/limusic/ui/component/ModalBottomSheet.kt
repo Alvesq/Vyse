@@ -644,12 +644,13 @@ private fun NowPlayingBottomSheetContent(
     }
 
     if (changePlaybackSpeedPitch) {
-        val playbackSpeed by dataStoreManager.playbackSpeed.collectAsState(1f)
-        val pitch by dataStoreManager.pitch.collectAsState(0)
-        PlaybackSpeedPitchBottomSheet(
+        val playbackSpeed by dataStoreManager.playbackSpeed.collectAsState(initial = null)
+        val pitch by dataStoreManager.pitch.collectAsState(initial = null)
+        if (playbackSpeed != null && pitch != null) PlaybackSpeedPitchBottomSheet(
+            store = dataStoreManager,
             onDismiss = { changePlaybackSpeedPitch = false },
-            playbackSpeed = playbackSpeed,
-            pitch = pitch,
+            playbackSpeed = playbackSpeed!!,
+            pitch = pitch!!,
         ) { speed, p ->
             viewModel.onUIEvent(
                 NowPlayingBottomSheetUIEvent.ChangePlaybackSpeedPitch(
@@ -1330,149 +1331,6 @@ fun HeartCheckBox(
                     modifier = Modifier.fillMaxSize().padding(4.dp),
                     colorFilter = ColorFilter.tint(tint),
                 )
-            }
-        }
-    }
-}
-
-@ExperimentalMaterial3Api
-@Composable
-fun PlaybackSpeedPitchBottomSheet(
-    onDismiss: () -> Unit,
-    playbackSpeed: Float,
-    pitch: Int,
-    onSet: (playbackSpeed: Float, pitch: Int) -> Unit,
-) {
-    AppThemeContent {
-        val modelBottomSheetState =
-            rememberModalBottomSheetState(skipPartiallyExpanded = true)
-        ModalBottomSheet(
-            onDismissRequest = onDismiss,
-            sheetState = modelBottomSheetState,
-            containerColor = Color.Transparent,
-            contentColor = Color.Transparent,
-            dragHandle = null,
-            scrimColor = Color.Black.copy(alpha = .5f),
-            contentWindowInsets = { WindowInsets(0, 0, 0, 0) },
-        ) {
-            Card(
-                modifier = Modifier.fillMaxWidth().wrapContentHeight(),
-                shape = rounded(topStart = 20.dp, topEnd = 20.dp),
-                colors = CardDefaults.cardColors().copy(containerColor = rememberSurfaceDarkColors().container),
-            ) {
-                Column(
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
-                ) {
-                    Card(
-                        modifier = Modifier.width(40.dp).height(4.dp),
-                        colors = CardDefaults.cardColors().copy(containerColor = rememberSurfaceDarkColors().handle),
-                        shape = RoundedCornerShape(50),
-                    ) {}
-                    Spacer(modifier = Modifier.height(16.dp))
-                    // Playback Speed row
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Image(
-                            imageVector = LimusicIcons.Speed,
-                            contentDescription = stringResource(Res.string.playback_speed),
-                            modifier = Modifier.size(24.dp),
-                            colorFilter = ColorFilter.tint(rememberSurfaceDarkColors().subtitle),
-                        )
-                        Spacer(modifier = Modifier.weight(1f))
-                        IconButton(
-                            onClick = {
-                                val newSpeed = (kotlin.math.floor((playbackSpeed - 0.1f) * 10f) / 10f).coerceIn(0.2f, 2f)
-                                onSet(
-                                    newSpeed,
-                                    pitch,
-                                )
-                            },
-                        ) {
-                            Icon(
-                                LimusicIcons.Remove,
-                                contentDescription = "Decrease speed",
-                                tint = rememberSurfaceDarkColors().subtitle,
-                            )
-                        }
-                        Text(
-                            text = "x${String.format("%.1f", playbackSpeed)}",
-                            style = typo().titleMedium,
-                            color = rememberSurfaceDarkColors().subtitle,
-                            modifier = Modifier.widthIn(min = 60.dp),
-                            textAlign = TextAlign.Center,
-                        )
-                        IconButton(
-                            onClick = {
-                                val newSpeed = (kotlin.math.floor((playbackSpeed + 0.1f) * 10f) / 10f).coerceIn(0.2f, 2f)
-                                onSet(
-                                    newSpeed,
-                                    pitch,
-                                )
-                            },
-                        ) {
-                            Icon(
-                                LimusicIcons.Add,
-                                contentDescription = "Increase speed",
-                                tint = rememberSurfaceDarkColors().subtitle,
-                            )
-                        }
-                    }
-                    // Shown on every platform. It used to be hidden on Desktop because LibVLC had no
-                    // independent pitch control, but that backend is long gone — mpv shifts pitch with
-                    // its rubberband filter. The control is still locked out while crossfade is on,
-                    // handled by the caller: crossfade owns mpv's filter chain and the two would fight
-                    // over it.
-                    run {
-                        Spacer(modifier = Modifier.height(4.dp))
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Icon(
-                                LimusicIcons.Tune,
-                                contentDescription = stringResource(Res.string.pitch),
-                                modifier = Modifier.size(24.dp),
-                                tint = rememberSurfaceDarkColors().subtitle,
-                            )
-                            Spacer(modifier = Modifier.weight(1f))
-                            IconButton(
-                                onClick = {
-                                    val newPitch = (pitch - 1).coerceIn(-12, 12)
-                                    onSet(playbackSpeed, newPitch)
-                                },
-                            ) {
-                                Icon(
-                                    LimusicIcons.Remove,
-                                    contentDescription = "Decrease pitch",
-                                    tint = rememberSurfaceDarkColors().subtitle,
-                                )
-                            }
-                            Text(
-                                text = "$pitch",
-                                style = typo().titleMedium,
-                                color = rememberSurfaceDarkColors().subtitle,
-                                modifier = Modifier.widthIn(min = 60.dp),
-                                textAlign = TextAlign.Center,
-                            )
-                            IconButton(
-                                onClick = {
-                                    val newPitch = (pitch + 1).coerceIn(-12, 12)
-                                    onSet(playbackSpeed, newPitch)
-                                },
-                            ) {
-                                Icon(
-                                    LimusicIcons.Add,
-                                    contentDescription = "Increase pitch",
-                                    tint = rememberSurfaceDarkColors().subtitle,
-                                )
-                            }
-                        }
-                    }
-                    EndOfModalBottomSheet()
-                }
             }
         }
     }

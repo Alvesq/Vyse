@@ -1,8 +1,14 @@
 # Vyse para Windows
 
+## Windows 2.0.61
+
+Esta versão reduz as cópias de capas e fontes carregadas na memória. A animação de capa continua em 24 quadros por segundo, com a mesma resolução. O player processa os quadros conforme chegam do FFmpeg.
+
+O cache de downloads guarda até 12 MiB de imagens comprimidas. Em computadores com até 8 GiB de RAM física ou menos de 2 GiB disponíveis, o limite passa para 6 MiB e o orçamento das capas decodificadas passa de 16 para 8 MiB. O player preserva as imagens visíveis e as que participam de transições, mesmo quando excedem esse orçamento. Ao voltar a uma página antiga, algumas capas podem precisar ser carregadas novamente.
+
 ## Abrir
 
-Na pasta do projeto, abra **target/Vyse-2.0.5/Vyse.exe**. Mantenha o executável, **vyse-login.exe** e **libmpv-2.dll** juntos. A pasta pode ser movida como uma unidade. A versão 2.0.5 traz os shaders do DirectX dentro do executável, inclusive no perfil fastdev. Esta compilação local x64 usa o perfil fastdev e não é assinada. Se recebeu o ZIP, extraia todo o conteúdo antes de abrir o aplicativo. O servidor opcional fica separado do ZIP. Os dados ficam em %APPDATA%/com.vyse.desktop, separados dos dados do aplicativo de origem.
+Na pasta do projeto, abra **target/Vyse-2.0.61/Vyse.exe**. Mantenha o executável, **vyse-login.exe** e **libmpv-2.dll** juntos. A pasta pode ser movida como uma unidade. A versão 2.0.5 traz os shaders do DirectX dentro do executável, inclusive no perfil fastdev. Esta compilação local x64 usa o perfil fastdev e não é assinada. Se recebeu o ZIP, extraia todo o conteúdo antes de abrir o aplicativo. Os dados ficam em %APPDATA%/com.vyse.desktop, separados dos dados do aplicativo de origem.
 
 O projeto parte da [base original 2.0.1](https://github.com/SimoHypers/limusic/tree/ca6876eb) e conserva o histórico Git. A identidade visual usa o símbolo branco e cinza fornecido, a fonte SF Pro Rounded Semibold e o conjunto [Keyline](https://keylineicons.com/). Confirme os direitos sobre a fonte e a marca antes de redistribuir o pacote.
 
@@ -35,18 +41,11 @@ O índice é calculado neste computador. Ele considera as reproduções da conta
 
 * Em **Configurações → Conta → Conta Vyse**, crie um nome de 3 a 28 caracteres com letras ASCII, números, hífen ou sublinhado. Use uma senha de pelo menos 10 caracteres. O painel da comunidade lista as curtidas da conta Vyse. O chat mostra até 50 mensagens e se atualiza enquanto está aberto. A sessão dura até 24 horas e o token fica na memória. Ao encerrar o programa será preciso entrar novamente.
 * Em **Configurações → Conta → Conta Google**, use a janela do YouTube Music. O auxiliar de entrada depende do WebView2. A barra superior permite alternar ou remover contas Google. O Início usa o feed autenticado do InnerTube e dá preferência a artistas do histórico recente e das curtidas. A classificação adicional é própria do Vyse. Com as duas contas abertas, o coração salva a faixa no perfil Vyse.
-* Sem servidor, contas e chat são locais e os perfis deste computador compartilham a mesma sala em community.sqlite. O banco é um arquivo local, sujeito às permissões do usuário do Windows. Nunca use a senha do Google na conta Vyse.
+* Contas e chat são locais e os perfis deste computador compartilham a mesma sala em community.sqlite. O banco é um arquivo local, sujeito às permissões do usuário do Windows. Nunca use a senha do Google na conta Vyse.
 
-### Servidor opcional
+### Atualizações
 
-O executável **target/community/debug/vyse-community.exe** cria vyse-community.sqlite no diretório de trabalho. Escuta somente em 127.0.0.1 na porta 7356. Para testar no mesmo computador, inicie o servidor em uma pasta reservada e depois inicie o cliente de outro terminal com estas variáveis.
-
-~~~powershell
-$env:VYSE_COMMUNITY_URL = 'http://127.0.0.1:7356'
-./target/Vyse-2.0.5/Vyse.exe
-~~~
-
-Para usar o chat em outros computadores, o operador deve publicar a rota POST /v1/community em um domínio HTTPS por meio de um proxy reverso e configurar VYSE_COMMUNITY_URL com a origem HTTPS nos clientes. O servidor não foi publicado. Configure limites de requisições e de cadastros, autorização de acesso, políticas de moderação e cópias de segurança antes de expor a sala ao público. Os perfis do servidor são independentes dos locais.
+Em **Configurações → Sobre**, consulte as versões publicadas em [Alvesq/Vyse](https://github.com/Alvesq/Vyse/releases). O Windows mostra a página de download do instalador. Confira o SHA-256 antes de executá-lo.
 
 ## Interface
 
@@ -91,8 +90,8 @@ $env:VYSE_MULTI = '1'
 $env:VYSE_FRAME_PROBE = '1'
 $env:RUST_LOG = 'warn,vyse_native::probe=info'
 $env:VYSE_PREVIEW_COVER = (Resolve-Path ./assets/icons/icon.png).Path
-./target/Vyse-2.0.5/Vyse.exe
+./target/Vyse-2.0.61/Vyse.exe
 ~~~
 
-O projeto preserva endereços externos de serviços compatíveis, atribuições, migrações antigas e os bytes de uma assinatura de teste. A atualização pelo canal original está desativada. O selo opcional do Discord só aparece se a imagem tiver sido hospedada pelo responsável e a URL HTTPS for definida em VYSE_DISCORD_BADGE_URL durante a compilação. A publicação de um canal próprio e o uso de chaves de distribuição exigem configuração do mantenedor.
+O projeto preserva endereços externos de serviços compatíveis, atribuições, migrações antigas e os bytes de uma assinatura de teste. A atualização pelo canal original está desativada. O selo opcional do Discord só aparece se a imagem tiver sido hospedada pelo responsável e a URL HTTPS for definida em VYSE_DISCORD_BADGE_URL durante a compilação.
 

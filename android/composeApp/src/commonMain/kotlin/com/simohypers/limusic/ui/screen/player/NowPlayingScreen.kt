@@ -209,7 +209,9 @@ fun NowPlayingScreen(
 
     val currentHideSheet by rememberUpdatedState(hideSheet)
 
+    val lyricsLock = remember { mutableStateOf(false) }
     ModalBottomSheet(
+        sheetGesturesEnabled = !lyricsLock.value,
         modifier =
             Modifier
                 .fillMaxHeight(),
@@ -236,6 +238,9 @@ fun NowPlayingScreen(
                 .graphicsLayer { translationY = entrance.value * size.height }
                 .background(MaterialTheme.colorScheme.background),
         ) {
+            androidx.compose.runtime.CompositionLocalProvider(
+                com.simohypers.limusic.ui.screen.player.content.LocalLyricsLock provides lyricsLock,
+            ) {
             NowPlayingScreenContent(
                 sharedViewModel = sharedViewModel,
                 navController = navController,
@@ -246,6 +251,7 @@ fun NowPlayingScreen(
                     currentHideSheet()
                 },
             )
+            }
             BusyPill(Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 16.dp))
         }
     }
@@ -319,6 +325,7 @@ fun NowPlayingScreenContent(
 
     // ViewModel State
     val controllerState by sharedViewModel.controllerState.collectAsStateWithLifecycle()
+    val localProfile by com.simohypers.limusic.account.VyseAccounts.profile.collectAsStateWithLifecycle()
     val screenDataState by sharedViewModel.nowPlayingScreenData.collectAsStateWithLifecycle()
     val timelineState by sharedViewModel.timeline.collectAsStateWithLifecycle()
     // Audio-delay correction, read here and applied ONLY to the lyric line below. The seek bar and
@@ -737,6 +744,7 @@ fun NowPlayingScreenContent(
         NowPlayingContentState(
             screenData = screenDataState,
             controllerState = controllerState,
+            canLike = !controllerState.isLocalSong || (localProfile.name.isNotEmpty() && nowPlayingVideoId != null),
             timelineState = timelineState,
             timelineFlow = sharedViewModel.timeline,
             castState = castState,

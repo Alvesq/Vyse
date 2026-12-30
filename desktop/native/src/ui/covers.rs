@@ -378,7 +378,7 @@ impl Covers {
     /// out, and the rest, which only give up their textures. A cover held anywhere but here and in
     /// GPUI's cache (which holds no baked one) counts as drawn: a crossfade keeps the last song's
     /// cover on screen while the next one loads, without asking for it again.
-    fn spent(&mut self) -> (Vec<(Key, Arc<RenderImage>)>, Vec<Arc<RenderImage>>) {
+    fn spent(&mut self, budget: usize) -> (Vec<(Key, Arc<RenderImage>)>, Vec<Arc<RenderImage>>) {
         let mut off: Vec<(Instant, Key)> = (self.held.iter())
             .filter(|(k, h)| {
                 let ours = if matches!(k, Key::Baked(..)) { 1 } else { 2 };
@@ -389,9 +389,11 @@ impl Covers {
         off.sort_unstable_by(|a, b| b.0.cmp(&a.0));
         let mut kept = self.bytes - off.iter().map(|(_, k)| self.held[k].bytes).sum::<usize>();
         let (mut gone, mut idle) = (Vec::new(), Vec::new());
+        // Visible or transitioning covers are excluded from eviction even
+        // on 4 GiB machines. Only the offscreen history changes.
         for (_, key) in off {
             kept += self.held[&key].bytes;
-            if kept > KEEP {
+            if kept > budget {
                 let h = self.held.remove(&key).expect("listed above");
                 self.bytes -= h.bytes;
                 gone.push((key, h.art));
@@ -448,7 +450,8 @@ fn sweep_soon(window: &mut Window, cx: &mut App) {
 }
 
 fn sweep(window: &mut Window, cx: &mut App) {
-    let (gone, idle) = cx.global_mut::<Covers>().spent();
+    let budget = if crate::memory::constrained() { KEEP / 2 } else { KEEP };
+    let (gone, idle) = cx.global_mut::<Covers>().spent(budget);
     // Covers let go leave holes, and one cover keeps its texture of 36. So those on screen give
     // theirs up too, and the next frame, which draws every view again, puts them side by side.
     if !(gone.is_empty() && idle.is_empty()) {
@@ -472,6 +475,8 @@ fn sweep(window: &mut Window, cx: &mut App) {
     window
         .spawn(cx, async move |cx| {
             cx.background_executor().timer(SETTLE + SETTLE / 2).await;
+            #[cfg(windows)]
+            cx.background_executor().spawn(async { crate::memory::reclaim() }).await;
             #[cfg(all(target_os = "linux", target_env = "gnu"))]
             cx.background_executor()
                 .spawn(async {
@@ -521,6 +526,23 @@ mod tests {
     }
 
     #[test]
+    fn low_memory_keeps_visible_and_crossfading_covers() {
+        let mut c = Covers::default();
+        let images: Vec<_> = (0..4).map(|_| art(1024)).collect();
+        for (id, image) in images.iter().enumerate() {
+            c.drawn(&key(id as u32), image);
+        }
+        let fading = images[1].clone();
+        c.scan += 1;
+        c.drawn(&key(0), &images[0]);
+        let (gone, _) = c.spent(KEEP / 2);
+        assert_eq!(gone.len(), 2);
+        assert!(c.held.contains_key(&key(0)));
+        assert!(Arc::ptr_eq(&c.held[&key(1)].art, &fading));
+        assert_eq!(c.bytes, KEEP / 2);
+    }
+
+    #[test]
     fn a_sweep_keeps_what_was_drawn_and_the_newest_that_fit() {
         let mut c = Covers::default();
         // GPUI's asset cache holds each cover too.
@@ -532,7 +554,7 @@ mod tests {
         c.scan += 1;
         c.drawn(&key(0), &gpui[0]);
         let fading = c.held[&key(1)].art.clone();
-        let (gone, idle) = c.spent();
+        let (gone, idle) = c.spent(KEEP);
         let gone: Vec<Key> = gone.into_iter().map(|(k, _)| k).collect();
         // Kept: 0 and 1, then 6 and 5 newest first up to KEEP; 4, 3 and 2 go.
         assert_eq!(gone, vec![key(4), key(3), key(2)]);
@@ -558,11 +580,11 @@ mod tests {
         let on_screen = c.held[&light(0)].art.clone();
         c.scan += 1;
         // 4 MB each: the one something still holds stays, the newest four that fit KEEP with it.
-        let (gone, idle) = c.spent();
+        let (gone, idle) = c.spent(KEEP);
         assert_eq!((gone.len(), idle.len()), (1, 3));
         assert!(c.held.contains_key(&light(0)));
         drop((on_screen, idle));
-        assert_eq!(c.spent().1.len(), 4);
+        assert_eq!(c.spent(KEEP).1.len(), 4);
     }
 
     #[test]
@@ -600,7 +622,7 @@ mod tests {
         // Whatever draws next asks for the sweep, once.
         assert!(c.due_for_spare());
         assert!(!c.due_for_spare());
-        let (gone, idle) = c.spent();
+        let (gone, idle) = c.spent(KEEP);
         assert!(gone.is_empty());
         assert_eq!(idle.len(), 1);
         assert!(c.spare.is_empty() && !c.due_for_spare());

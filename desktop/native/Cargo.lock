@@ -9841,12 +9841,13 @@ dependencies = [
 
 [[package]]
 name = "vyse-native"
-version = "2.0.6"
+version = "2.0.61"
 dependencies = [
  "anyhow",
  "ashpd",
  "auto-launch",
  "base64",
+ "bytes",
  "chrono",
  "cosmic-text",
  "dirs 6.0.0",

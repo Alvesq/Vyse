@@ -568,6 +568,13 @@ fun SettingScreen(
     val hazeState =
         rememberHazeState()
 
+    var showVyseProfile by rememberSaveable { mutableStateOf(false) }
+    val vyseProfile by com.simohypers.limusic.account.VyseAccounts.profile.collectAsStateWithLifecycle()
+    if (showVyseProfile) {
+        com.simohypers.limusic.account.ProfileDialog(onClose = { showVyseProfile = false }) { track ->
+            sharedViewModel.loadMediaItemFromTrack(track, com.simohypers.limusic.common.Config.SONG_CLICK)
+        }
+    }
     var showYouTubeAccountDialog by rememberSaveable {
         mutableStateOf(false)
     }
@@ -638,6 +645,13 @@ fun SettingScreen(
                     null -> {
                         val account by koinInject<YouTubeAccounts>().active.collectAsStateWithLifecycle()
                         SettingGroup(title = null) {
+                            SettingItem(
+                                title = "Conta Vyse",
+                                subtitle = if (vyseProfile.name.isEmpty()) "Entrar ou criar um perfil neste aparelho"
+                                    else "@" + vyseProfile.name + " · " + vyseProfile.likes.size + " curtidas · Chat local",
+                                navigates = true,
+                                onClick = { showVyseProfile = true },
+                            )
                             // Signed out, the way in: Home's header has no avatar to tap then.
                             SettingItem(
                                 title = account?.name ?: stringResource(Res.string.sign_in),
@@ -2129,6 +2143,27 @@ fun SettingScreen(
                     }
                     SettingsSection.ABOUT -> {
                         SettingGroup(title = null) {
+                            SettingItem(
+                                title = stringResource(Res.string.check_for_updates),
+                                subtitle = if (checkingUpdates) "Consultando Alvesq/Vyse…" else updateCheck.ifEmpty { "GitHub · Alvesq/Vyse" },
+                                onClick = {
+                                    if (!checkingUpdates) {
+                                        checkingUpdates = true
+                                        coroutineScope.launch {
+                                            try {
+                                                updateCheck = Updater.checkNow()?.let { "Vyse " + it.version + " disponível" }
+                                                    ?: "Você está na versão mais recente."
+                                            } catch (error: Exception) {
+                                                updateCheck = "Não foi possível consultar o GitHub."
+                                            } finally { checkingUpdates = false }
+                                        }
+                                    }
+                                },
+                            )
+                            SettingItem(title = "Atualizações automáticas", subtitle = "Avisar quando houver nova versão",
+                                switch = updateBanner to { viewModel.setUpdateBanner(it) })
+                            SettingItem(title = "Versões do Vyse", subtitle = "Notas e downloads", navigates = true,
+                                onClick = { uriHandler.openUri("https://github.com/Alvesq/Vyse/releases") })
                             SettingItem(
                                 title = stringResource(Res.string.version),
                                 navigates = true,

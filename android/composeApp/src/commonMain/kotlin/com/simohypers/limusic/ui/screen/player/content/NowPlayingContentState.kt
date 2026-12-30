@@ -70,6 +70,7 @@ internal fun String.stripRichSyncTimestamps(): String =
 class NowPlayingContentState(
     val screenData: NowPlayingScreenData,
     val controllerState: ControlState,
+    val canLike: Boolean,
     val timelineState: TimeLine,
     val timelineFlow: StateFlow<TimeLine>,
     val castState: GenericCastState,
@@ -161,4 +162,4 @@ class NowPlayingContentActions(
 
 /** What a like button does, null while a music file plays: YouTube Music has no such song. */
 internal fun NowPlayingContentState.onLike(actions: NowPlayingContentActions): (() -> Unit)? =
-    if (controllerState.isLocalSong) null else ({ actions.onUIEvent(UIEvent.ToggleLike) })
+    if (!canLike) null else ({ actions.onUIEvent(UIEvent.ToggleLike) })

@@ -2,7 +2,7 @@
 
 <h1 align="center">Vyse</h1>
 <p align="center">Um player para Windows e Android com letras sincronizadas, capas em movimento e controles de vidro.</p>
-<p align="center"><a href="https://alvesq.github.io/Vyse/"><strong>Conheça o Vyse</strong></a>　·　<a href="https://github.com/Alvesq/Vyse/releases/tag/v2.0.6">Versão 2.0.6</a>　·　<a href="#instalação">Instalação</a>　·　<a href="#créditos-aos-projetos-de-origem">Créditos</a></p>
+<p align="center"><a href="https://alvesq.github.io/Vyse/"><strong>Conheça o Vyse</strong></a>　·　<a href="https://github.com/Alvesq/Vyse/releases/latest">Última versão</a>　·　<a href="#instalação">Instalação</a>　·　<a href="#créditos-aos-projetos-de-origem">Créditos</a></p>
 
 ![Vyse no Windows reproduzindo It's Me, do ILLIT](docs/windows.png)
 
@@ -19,9 +19,11 @@ As letras avançam linha a linha. Quando a faixa tem marcações por palavra, o 
 
 <img align="right" src="docs/android.png" width="172" alt="Ajustes de aparência e Liquid Glass no Android">
 
-**Tela cheia.** Deslize para cima no player para abrir as letras. Arraste para baixo para voltar à música. Os controles de repetição e ordem aleatória ficam junto dos botões de reprodução.
+**Tela cheia.** Deslize para cima no player para abrir as letras. Use a seta para voltar à música. Você pode rolar a letra sem fechar o player. Os controles de repetição e ordem aleatória ficam junto dos botões de reprodução.
 
 **Aparência.** Experimente os estilos Clássico, M3 Expressive e Imersivo. Ajuste a transparência do Liquid Glass ou desligue o efeito. Alguns efeitos dependem da versão do Android.
+
+**Conta Vyse.** Crie um perfil local com usuário e senha. Cada perfil tem suas próprias curtidas e participa do chat do aparelho. O acesso ao Google é separado.
 
 **Biblioteca.** Entre no YouTube Music para acessar suas playlists e curtidas. Importe playlists do Spotify e confira as correspondências encontradas no catálogo.
 
@@ -41,22 +43,24 @@ As letras avançam linha a linha. Quando a faixa tem marcações por palavra, o 
 
 ## Instalação
 
-| Sistema | Baixar a versão 2.0.6 | Observação |
+| Sistema | Baixar pelo site | Observação |
 | --- | --- | --- |
-| Windows 10 ou superior, x64 | [Instalador EXE](https://github.com/Alvesq/Vyse/releases/download/v2.0.6/Vyse-Setup-2.0.6.exe) | Sem assinatura digital. Escolha a pasta e os atalhos no assistente. |
-| Android 8 ou superior | [APK universal](https://github.com/Alvesq/Vyse/releases/download/v2.0.6/Vyse-2.0.6-debug.apk) | Versão de depuração para testes. Abra o APK no aparelho para instalar. |
+| Windows 10 ou superior, x64 | [Instalador EXE](https://alvesq.github.io/Vyse/) | Sem assinatura digital. Escolha a pasta e os atalhos no assistente. |
+| Android 8 ou superior | [APK universal](https://alvesq.github.io/Vyse/) | APK final assinado. Salve seus dados locais antes de remover a versão de testes, que usa outra assinatura. |
 
-Compare o resultado do PowerShell com [SHA256SUMS.txt](docs/SHA256SUMS.txt) antes de instalar.
+A cada push na main, o GitHub Actions compila os dois apps, assina o APK e atualiza os downloads após a publicação. Ajuste os nomes dos exemplos abaixo para a versão baixada.
+
+Compare o resultado do PowerShell com [SHA256SUMS.txt](https://github.com/Alvesq/Vyse/releases/latest/download/SHA256SUMS.txt) antes de instalar.
 
 ```powershell
-Get-FileHash .\Vyse-Setup-2.0.6.exe -Algorithm SHA256
-Get-FileHash .\Vyse-2.0.6-debug.apk -Algorithm SHA256
+Get-FileHash .\Vyse-Setup-2.0.61.exe -Algorithm SHA256
+Get-FileHash .\Vyse-2.0.61-universal.apk -Algorithm SHA256
 ```
 
 ## Compilar a partir do código
 
 - **Windows** · Em [desktop](desktop/), use Rust MSVC x64, Visual Studio Build Tools com C++ e Windows SDK. Execute `./scripts/build-vyse.ps1`. Veja o [guia do desktop](desktop/VYSE.md).
-- **Android** · Em [android](android/), configure o SDK Android e execute `.\gradlew.bat :androidApp:assembleDebug`. Os APKs ficam em `androidApp/build/outputs/apk/debug/`.
+- **Android** · Em [android](android/), configure o SDK Android e execute `.\gradlew.bat :androidApp:assembleRelease`. Os APKs ficam em `androidApp/build/outputs/apk/release/`.
 - **Instalador** · Compile [Vyse.iss](android/installer/windows/Vyse.iss) com Inno Setup 6, definindo `SourceApp` como a pasta absoluta do pacote Windows.
 - **Site** · O GitHub Pages serve a pasta [docs](docs/) da branch principal.
 

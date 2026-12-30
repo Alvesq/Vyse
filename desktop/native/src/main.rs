@@ -12,6 +12,7 @@ mod bidi_tests;
 mod front;
 mod hotkeys;
 mod i18n;
+mod memory;
 mod model;
 mod notify;
 mod pointer;
@@ -224,6 +225,11 @@ fn main() {
         #[cfg(windows)]
         let st = state.clone();
         let shown = ui::open(state, rx, cx);
+        #[cfg(windows)]
+        vyse_core::rt::spawn(async {
+            tokio::time::sleep(std::time::Duration::from_secs(6)).await;
+            let _ = tokio::task::spawn_blocking(memory::reclaim).await;
+        });
         // The window is up, or the app is in the tray: a restored queue may start now (Settings ▸
         // Resume playback on open), as the Tauri app does when it starts hidden.
         vyse_core::state::UI_MOUNTED.notify_one();

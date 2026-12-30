@@ -142,7 +142,6 @@ import kotlinx.serialization.json.Json
 import org.koin.mp.KoinPlatform.getKoin
 import kotlin.math.PI
 import kotlin.math.cos
-import kotlin.math.pow
 
 private val TAG = "Media3ServiceHandlerImpl"
 
@@ -459,7 +458,7 @@ internal class MediaServiceHandlerImpl(
                         player.playbackParameters =
                             GenericPlaybackParameters(
                                 pair.first,
-                                2f.pow(pair.second.toFloat() / 12),
+                                pair.second,
                             )
                         Logger.d(TAG, "Playback current speed: ${player.playbackParameters.speed}, Pitch: ${player.playbackParameters.pitch}")
                         discord.setSpeed(pair.first)

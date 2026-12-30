@@ -1646,7 +1646,7 @@ fun NowPlayingContentSpotify(
                             }
                         }
                         Spacer(modifier = Modifier.width(15.dp))
-                        if (!state.controllerState.isLocalSong) {
+                        if (state.canLike) {
                             HeartCheckBox(checked = state.controllerState.isLiked, size = 30) {
                                 actions.onUIEvent(UIEvent.ToggleLike)
                             }
@@ -1805,7 +1805,7 @@ internal fun NowPlayingTrackInfoRow(
                 }
             }
         }
-        if (!state.controllerState.isLocalSong) {
+        if (state.canLike) {
             Spacer(modifier = Modifier.size(12.dp))
             HeartCheckBox(checked = state.controllerState.isLiked, size = 32) {
                 actions.onUIEvent(UIEvent.ToggleLike)

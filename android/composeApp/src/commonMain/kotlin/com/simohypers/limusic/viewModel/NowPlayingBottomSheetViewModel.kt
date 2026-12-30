@@ -449,7 +449,7 @@ sealed class NowPlayingBottomSheetUIEvent {
 
     data class ChangePlaybackSpeedPitch(
         val speed: Float,
-        val pitch: Int,
+        val pitch: Float,
     ) : NowPlayingBottomSheetUIEvent()
 
     data class StartRadio(

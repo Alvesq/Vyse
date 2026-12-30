@@ -1,6 +1,6 @@
 [package]
 name = "vyse-native"
-version = "2.0.6"
+version = "2.0.61"
 edition = "2021"
 license = "GPL-3.0-or-later"
 description = "Vyse: the app's window, on GPUI, over the engine in crates/core"
@@ -12,6 +12,7 @@ publish = false
 [workspace]
 
 [dependencies]
+bytes = "1"
 rust-glass = { path = "vendor/rust-glass" }
 # Pinned exactly: GPUI moves fast and breaks between releases. Bump on purpose.
 # Trial: Longbridge's gpui-fast (retained layout) in place of gpui-pre. 0.1.15: 0.1.16 adds a blanket
@@ -94,6 +95,8 @@ windows-sys = { version = "0.61", features = [
     "Win32_Security",
     "Win32_System_DataExchange",
     "Win32_System_LibraryLoader",
+    "Win32_System_Memory",
+    "Win32_System_SystemInformation",
     # The AppUserModelID song notifications are filed under (notify.rs).
     "Win32_System_Registry",
     "Win32_System_Threading",

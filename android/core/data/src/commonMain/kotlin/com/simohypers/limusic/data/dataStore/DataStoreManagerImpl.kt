@@ -3,6 +3,7 @@ package com.simohypers.limusic.data.dataStore
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
+import kotlin.math.pow
 import androidx.datastore.preferences.core.floatPreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
@@ -909,13 +910,13 @@ internal class DataStoreManagerImpl(
 
     override val pitch =
         settingsDataStore.data.map { preferences ->
-            preferences[PITCH] ?: 0
+            preferences[PITCH_RATIO] ?: 2f.pow((preferences[PITCH] ?: 0) / 12f)
         }
 
-    override fun setPitch(pitch: Int) {
+    override fun setPitch(pitch: Float) {
         runBlocking {
             settingsDataStore.edit { settings ->
-                settings[PITCH] = pitch
+                settings[PITCH_RATIO] = pitch
             }
         }
     }
@@ -1394,6 +1395,7 @@ internal class DataStoreManagerImpl(
         val KEEP_YOUTUBE_PLAYLIST_OFFLINE = stringPreferencesKey("keep_youtube_playlist_offline")
         val COMBINE_LOCAL_AND_YOUTUBE_LIKED = stringPreferencesKey("combine_local_and_youtube_liked")
         val PLAYBACK_SPEED = floatPreferencesKey("playback_speed")
+        val PITCH_RATIO = floatPreferencesKey("vyse_pitch_ratio")
         val PITCH = intPreferencesKey("pitch")
         val DATA_SYNC_ID = stringPreferencesKey("data_sync_id")
         val VISITOR_DATA = stringPreferencesKey("visitor_data")

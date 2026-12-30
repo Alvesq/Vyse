@@ -763,7 +763,7 @@ internal fun ExpressiveTrackInfoRow(
                 )
             }
         }
-        if (!state.controllerState.isLocalSong) {
+        if (state.canLike) {
             Spacer(modifier = Modifier.size(8.dp))
             val likeBurst = rememberHeartBurstState()
             FilledIconToggleButton(

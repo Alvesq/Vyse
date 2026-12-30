@@ -37,7 +37,7 @@ try {
         $env:CARGO_PROFILE_TEST_DEBUG = '0'
         $flavor = @()
         if ($Profile -eq 'release') { $flavor = @('--release') }
-        cargo build --locked -p vyse-login -p vyse-community --features vyse-community/server --target-dir "$Artifacts/community" @flavor
+        cargo build --locked -p vyse-login --target-dir "$Artifacts/community" @flavor
         if ($LASTEXITCODE) { throw 'Failed to build the account helpers.' }
         Push-Location native
         try {

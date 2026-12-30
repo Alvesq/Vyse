@@ -172,7 +172,7 @@ fun NowPlayingContentImmersive(
         )
     }
     LaunchedEffect(viewState) { sharedViewModel.setLastPlayerViewTab(viewState.name) }
-    // Back leaves Lyrics or Queue for the main view before it closes the player, as in Classic.
+    LockSheetForLyrics(viewState == ImmersiveView.LYRICS)
     PlatformBackHandler(enabled = viewState != ImmersiveView.MAIN) { viewState = ImmersiveView.MAIN }
     // The mini player's lyrics button opens this player on its Lyrics view, as Classic does.
     val lyricsRequested by sharedViewModel.fullscreenLyricsRequest.collectAsStateWithLifecycle()
@@ -232,7 +232,6 @@ fun NowPlayingContentImmersive(
     val backdrop = rememberPrismalGlassLayer()
     Box(
         Modifier.fillMaxSize().background(Color.Black)
-            .swipeToLyrics(viewState == ImmersiveView.LYRICS, downward = true) { viewState = ImmersiveView.MAIN }
             .swipeToLyrics(viewState == ImmersiveView.MAIN) { viewState = ImmersiveView.LYRICS },
     ) {
         Box(modifier = Modifier.matchParentSize().prismalGlassLayer(backdrop)) {

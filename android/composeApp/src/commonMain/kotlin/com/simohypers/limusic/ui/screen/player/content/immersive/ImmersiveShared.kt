@@ -354,7 +354,7 @@ internal fun ImmersiveHeaderActions(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        if (!state.controllerState.isLocalSong) {
+        if (state.canLike) {
             val likeBurst = rememberHeartBurstState()
             Box(
                 modifier =
@@ -612,7 +612,7 @@ internal fun ImmersiveTransportRow(
         else -> Res.string.vyse_repeat_off
     }
     Row(
-        modifier = modifier.fillMaxWidth().vyseGlass(38.dp, Color.Black.copy(alpha = 0.26f)),
+        modifier = modifier.fillMaxWidth().vyseGlass(22.dp, Color.Black.copy(alpha = 0.26f)),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         @Composable
@@ -710,7 +710,7 @@ internal fun ImmersiveDockButton(
             modifier
                 .immersivePressInflate()
                 .size(40.dp)
-                .clip(CircleShape)
+                .vyseGlass(13.dp, Color.White.copy(alpha = 0.13f))
                 .background(if (active) activeColor else Color.Transparent)
                 .clickable(enabled = enabled, onClick = onClick),
         contentAlignment = Alignment.Center,
@@ -775,7 +775,7 @@ internal fun ImmersiveActionRow(
                 modifier =
                     Modifier
                         .height(DOCK_BUTTON_SIZE)
-                        .vyseGlass(24.dp, Color.White.copy(alpha = 0.14f)),
+                        .vyseGlass(15.dp, Color.White.copy(alpha = 0.14f)),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 ImmersiveCapsuleSegment(

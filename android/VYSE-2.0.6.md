@@ -15,3 +15,9 @@ O player expandido oculta a busca e preenche o canto superior esquerdo. Quando o
 ## Android
 
 O APK universal é uma compilação de depuração. A atualização no mesmo pacote requer a mesma assinatura.
+
+## Perfis e atualizações
+
+Em **Configurações → Conta Vyse**, crie um perfil só para este aparelho. Os perfis compartilham o chat local. Cada perfil tem sua lista de músicas curtidas. Use uma senha própria. Os dados da Conta Vyse ficam no dispositivo e a desinstalação pode apagá-los. A conta Google continua separada.
+
+Em **Configurações → Sobre**, confira as atualizações do repositório [Alvesq/Vyse](https://github.com/Alvesq/Vyse/releases). O APK de depuração só é oferecido às instalações de depuração. Atualizações precisam da mesma assinatura e de uma versão superior. No Windows, abra o link da versão e execute o instalador manualmente.

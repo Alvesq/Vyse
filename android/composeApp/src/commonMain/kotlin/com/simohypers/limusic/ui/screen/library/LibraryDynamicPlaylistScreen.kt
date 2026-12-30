@@ -500,7 +500,7 @@ private fun LocalTabs(
     tab: LocalTab,
     onPick: (LocalTab) -> Unit,
 ) {
-    Row(Modifier.padding(horizontal = 16.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    com.simohypers.limusic.ui.component.CorridorRow(Modifier.padding(horizontal = 16.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         LocalTab.entries.forEach { Chip(isSelected = it == tab, text = stringResource(it.label)) { onPick(it) } }
     }
 }

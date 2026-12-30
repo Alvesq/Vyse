@@ -148,17 +148,18 @@ pub(super) async fn lookup(name: String) -> Option<Metadata> {
 
 // Store compressed frames instead of retaining the full animation in the GPU atlas.
 type Frames = Arc<Vec<Vec<u8>>>;
-fn split_frames(bytes: &[u8]) -> Option<Frames> {
+// Read the MJPEG pipe one frame at a time. Never retain the complete FFmpeg
+// output alongside a second copy of every frame.
+async fn read_frames(input: impl tokio::io::AsyncRead + Unpin) -> Option<Frames> {
+    use tokio::io::{AsyncBufReadExt, BufReader};
+    let mut reader = BufReader::new(input);
     let mut frames = Vec::new();
-    let mut start = 0;
-    for (i, pair) in bytes.windows(2).enumerate() {
-        if pair == [0xff, 0xd9] {
-            let jpeg = &bytes[start..i + 2];
-            if !jpeg.starts_with(&[0xff, 0xd8]) {
-                return None;
-            }
-            frames.push(jpeg.to_vec());
-            start = i + 2;
+    let mut frame = Vec::new();
+    while reader.read_until(0xd9, &mut frame).await.ok()? != 0 {
+        if frame.ends_with(&[0xff, 0xd9]) {
+            if !frame.starts_with(&[0xff, 0xd8]) { return None; }
+            frame.shrink_to_fit();
+            frames.push(std::mem::take(&mut frame));
         }
     }
     (frames.len() > 1).then(|| Arc::new(frames))
@@ -294,25 +295,33 @@ async fn render_loop(url: String, square: bool) -> Option<Frames> {
             "image2pipe",
             "pipe:1",
         ])
-        .output();
-    let result = tokio::time::timeout(Duration::from_secs(25), job).await.ok()?.ok()?;
-    if !result.status.success() {
-        tracing::warn!("artist motion decoding failed");
-        return None;
-    }
-    split_frames(&result.stdout)
+        .stdin(std::process::Stdio::null())
+        .stdout(std::process::Stdio::piped())
+        .stderr(std::process::Stdio::null())
+        .spawn()
+        .ok()?;
+    let decode = async move {
+        let mut child = job;
+        let frames = read_frames(child.stdout.take()?).await?;
+        if !child.wait().await.ok()?.success() {
+            tracing::warn!("artist motion decoding failed");
+            return None;
+        }
+        Some(frames)
+    };
+    tokio::time::timeout(Duration::from_secs(25), decode).await.ok()?
 }
-#[test]
-fn motion_keeps_distinct_frames() {
+#[tokio::test]
+async fn motion_keeps_distinct_frames() {
     let mut bytes = Vec::new();
     for value in [32, 220] {
         let pixels = image::RgbImage::from_pixel(8, 8, image::Rgb([value, 0, 0]));
         image::codecs::jpeg::JpegEncoder::new(&mut bytes).encode_image(&pixels).unwrap();
     }
-    let frames = split_frames(&bytes).unwrap();
+    let frames = read_frames(bytes.as_slice()).await.unwrap();
     assert_eq!(frames.len(), 2);
     assert_ne!(decode(&frames[0]).unwrap().as_bytes(0), decode(&frames[1]).unwrap().as_bytes(0));
-    assert!(split_frames(&frames[0]).is_none());
+    assert!(read_frames(frames[0].as_slice()).await.is_none());
 }
 #[test]
 fn editorial_assets_are_independent() {
